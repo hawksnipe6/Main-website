@@ -8,8 +8,6 @@
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 96px calc(var(--gutter) + var(--site-padding));
-  /* Sits over the FaultyTerminal backdrop (ContactPage-only) — a frosted panel
-     so the animated pattern reads as ambience, not noise behind the form. */
   background: var(--noc-nav-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -265,5 +263,41 @@
 
   .fieldPair {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ── Phones ─────────────────────────────────── */
+@media (max-width: 640px) {
+  .intake {
+    padding: 0 calc(var(--gutter) + var(--site-padding));
+  }
+
+  .inner {
+    padding: 36px 0 48px;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .title {
+    text-wrap: balance;
+  }
+
+  .head {
+    margin-bottom: 32px;
+  }
+
+  .form {
+    gap: 32px;
+  }
+
+  .row {
+    padding: 16px 0;
+  }
+
+  /* 16px stops iPhones zooming the page when a field is focused. */
+  .input {
+    font-size: 16px;
   }
 }

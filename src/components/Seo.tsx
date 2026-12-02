@@ -7,6 +7,9 @@ import {
   workCollectionSchema,
   breadcrumbSchema,
   workItemSchema,
+  blogPostSchema,
+  blogIndexSchema,
+  contactPageSchema,
   SITE_URL,
 } from '../seo/meta'
 
@@ -66,6 +69,11 @@ export function Seo({ page, slug }: { page: StaticPageKey; slug?: string }) {
     // Entity graph (Organization/ProfessionalService/WebSite/Person) is emitted
     // once, statically, in index.html — not duplicated here at runtime.
 
+    removeJsonLd('schema-blog-post')
+    if (page === 'blog' && !slug) setJsonLd('schema-blog', blogIndexSchema())
+    else removeJsonLd('schema-blog')
+    if (page === 'contact') setJsonLd('schema-contact', contactPageSchema())
+    else removeJsonLd('schema-contact')
     if (page === 'home') {
       setJsonLd('schema-faq', faqSchema())
       removeJsonLd('schema-work')
@@ -85,11 +93,25 @@ export function Seo({ page, slug }: { page: StaticPageKey; slug?: string }) {
         breadcrumbSchema([
           { name: 'Home', url: SITE_URL },
           { name: 'Work', url: `${SITE_URL}/work` },
-          { name: meta.title.replace(' | Nocturnal Work', ''), url: meta.canonical },
+          { name: meta.title.replace(' | Nocturnal', ''), url: meta.canonical },
         ])
       )
       removeJsonLd('schema-faq')
       removeJsonLd('schema-work')
+    } else if (page === 'blog' && slug) {
+      const post = blogPostSchema(slug)
+      if (post) setJsonLd('schema-blog-post', post)
+      setJsonLd(
+        'schema-breadcrumb',
+        breadcrumbSchema([
+          { name: 'Home', url: SITE_URL },
+          { name: 'Journal', url: `${SITE_URL}/blog` },
+          { name: meta.title.replace(' | Nocturnal Journal', ''), url: meta.canonical },
+        ])
+      )
+      removeJsonLd('schema-faq')
+      removeJsonLd('schema-work')
+      removeJsonLd('schema-work-item')
     } else {
       removeJsonLd('schema-faq')
       removeJsonLd('schema-work')

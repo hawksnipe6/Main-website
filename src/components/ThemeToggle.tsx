@@ -18,8 +18,30 @@ function getInitialDark(): boolean {
   return false // light is the default experience
 }
 
+const Sun = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
+  </svg>
+)
+
+const Moon = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
+  </svg>
+)
+
 export function ThemeToggle() {
   const [dark, setDark] = useState(getInitialDark)
+
+  // There can be two switches (top bar and phone menu), so each follows the theme
+  // that is actually applied.
+  useEffect(() => {
+    const root = document.documentElement
+    const observer = new MutationObserver(() => setDark(root.getAttribute('data-theme') === 'dark'))
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
@@ -34,7 +56,7 @@ export function ThemeToggle() {
     <button
       className={`${styles.toggle} ${dark ? styles.dark : styles.light}`}
       onClick={() => setDark((d) => !d)}
-      aria-label="Toggle theme"
+      aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
       aria-pressed={dark}
       // getInitialDark() reads the real DOM/localStorage theme — correct, but
       // by design it can legitimately differ from the server's render (which
@@ -43,7 +65,13 @@ export function ThemeToggle() {
       // pre-paint script for returning dark-mode visitors.
       suppressHydrationWarning
     >
-      <span className={styles.knob} />
+      {/* Both modes sit on the track; the knob covers the one in use and carries its icon. */}
+      <Sun className={`${styles.mode} ${styles.sun}`} />
+      <Moon className={`${styles.mode} ${styles.moon}`} />
+      <span className={styles.knob}>
+        <Sun className={styles.sunIcon} />
+        <Moon className={styles.moonIcon} />
+      </span>
     </button>
   )
 }

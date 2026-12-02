@@ -20,7 +20,7 @@
 }
 
 .header {
-  margin-bottom: 56px;
+  margin-bottom: var(--space-head);
 }
 
 .list {
@@ -47,8 +47,8 @@
 
 .question {
   width: 100%;
-  font-size: clamp(16px, 1.35vw, 20px);
-  font-weight: 600;
+  font-size: clamp(17px, 1.4vw, 20px);
+  font-weight: 400;
   color: var(--noc-white);
   padding: 24px 0;
   display: grid;
@@ -95,7 +95,7 @@
 
 .answerInner {
   max-width: 960px;
-  font-size: 14px;
+  font-size: var(--fs-body);
   color: var(--noc-grey-5);
   line-height: 1.7;
   padding-right: 64px;
@@ -103,7 +103,7 @@
 }
 
 .open .answer {
-  max-height: 180px;
+  max-height: 360px;
   opacity: 1;
 }
 

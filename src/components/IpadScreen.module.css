@@ -1,0 +1,41 @@
+/* A landscape 11-inch iPad: 1.43 wide for every 1 high, bezel included. */
+.ipad {
+  box-sizing: border-box;
+  aspect-ratio: 1.43;
+  padding: 2.1%;
+  border-radius: 4.6% / 6.6%;
+  background: #0d0d0f;
+  box-shadow: 0 0 0 1px #3a3a3f, 0 0 0 3px #cfcfd4, 0 40px 70px -40px rgba(0, 0, 0, 0.5);
+  container-type: inline-size;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2.3% / 3.3%;
+  background: #fff;
+}
+
+.view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A website is the top of its long home page. */
+.view img[data-site] {
+  height: auto;
+  min-height: 100%;
+  object-position: top;
+}

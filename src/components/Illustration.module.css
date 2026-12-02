@@ -1,0 +1,18 @@
+/* Paper colours for the drawings. The ink follows the page so they read in both themes. */
+.ill {
+  --il-ink: #1a1a1a;
+  --il-paper: #f4ede1;
+  --il-orange: #ee6a3c;
+  --il-tan: #e4bd8c;
+  --il-green: #6f8b4f;
+  --il-blue: #7f7ff0;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+:global([data-theme='dark']) .ill {
+  --il-ink: #f5f4f0;
+  --il-paper: #3a342d;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import styles from './NavProjectsMenu.module.css'
+import { PixelArrow } from './PixelArrow'
 
 type Match = 'work' | 'renders'
 type Page = 'home' | 'work' | 'renders' | 'contact'
@@ -118,23 +119,15 @@ export function NavProjectsMenu({
         ref={triggerRef}
         type="button"
         className={`${styles.trigger} ${triggerActive ? styles.triggerActive : ''}`}
+        data-flicker=""
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls="nav-projects-menu"
         onClick={() => setOpen((v) => !v)}
         onKeyDown={onTriggerKeyDown}
       >
-        Projects
-        <svg
-          className={`${styles.chevron} ${open ? styles.chevronOpen : ''}`}
-          width="10"
-          height="10"
-          viewBox="0 0 10 10"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        Work
+        <PixelArrow dir="down" size={18} className={`${styles.chevron} ${open ? styles.chevronOpen : ''}`} />
       </button>
 
       {open && (

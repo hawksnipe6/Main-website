@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import styles from './Scheduler.module.css'
+import { PixelArrow } from './PixelArrow'
 
 const EMAIL = 'work@getnctrnl.com'
 const WHATSAPP = '917045421516'
@@ -161,7 +162,7 @@ export function Scheduler() {
               disabled={offset === 0}
               aria-label="Previous month"
             >
-              ‹
+              <PixelArrow dir="left" size={18} />
             </button>
             <span className={styles.monthLabel}>{MONTHS[month]} {year}</span>
             <button
@@ -171,7 +172,7 @@ export function Scheduler() {
               disabled={offset >= MAX_MONTH_OFFSET}
               aria-label="Next month"
             >
-              ›
+              <PixelArrow dir="right" size={18} />
             </button>
           </div>
 
@@ -218,7 +219,7 @@ export function Scheduler() {
 
       {view === 'details' && (
         <div className={styles.details}>
-          <button type="button" className={styles.back} onClick={reset}>‹ Back</button>
+          <button type="button" className={styles.back} onClick={reset}><PixelArrow dir="left" size={18} /> Back</button>
           <div className={styles.chosen}>{summary}</div>
 
           <label className={styles.field}>
@@ -270,9 +271,7 @@ export function Scheduler() {
           >
             {status === 'sending' ? 'Sending…' : 'Request this slot'}
             {status !== 'sending' && (
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M3 7H11M11 7L7 3M11 7L7 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <PixelArrow dir="right" size={18} />
             )}
           </button>
           {status === 'error' && (
@@ -299,9 +298,7 @@ export function Scheduler() {
           </p>
           <a className={styles.confirm} href={whatsappHref} target="_blank" rel="noreferrer">
             Message us on WhatsApp
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M3 7H11M11 7L7 3M11 7L7 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <PixelArrow dir="right" size={18} />
           </a>
         </div>
       )}

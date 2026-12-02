@@ -10,17 +10,20 @@ import { BookingModal } from './components/BookingModal'
 import { LoadingScreen } from './components/LoadingScreen'
 import { MobileCta } from './components/MobileCta'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
+import { useGlitchTitles } from './hooks/useGlitchTitles'
 import { Testimonials } from './components/Testimonials'
+import { ClientStrip } from './components/ClientStrip'
+import { SelectedWork } from './components/SelectedWork'
 import { Services } from './components/Services'
 import { Faq } from './components/Faq'
 import { Seo } from './components/Seo'
 import { PrivacyNotice } from './components/PrivacyNotice'
+import { blogPost } from './data/blogPosts'
 
-// Route-only bundles (each drags in a heavy WebGL lib — `three` for
-// ProjectsGrid's GridDistortion, `ogl` for ContactPage's FaultyTerminal) are
-// code-split so the home page's initial download doesn't include libraries
-// only /work, /contact, or /renders actually use.
-const LazyProjectsGrid = lazy(() => import('./components/ProjectsGrid').then((m) => ({ default: m.ProjectsGrid })))
+// Route-only bundles are
+// code-split so the home page's initial download doesn't include code only
+// /work, /contact, or /renders actually use.
+const LazyWorkIndex = lazy(() => import('./components/WorkIndex').then((m) => ({ default: m.WorkIndex })))
 const LazyRenderGallery = lazy(() => import('./components/RenderGallery').then((m) => ({ default: m.RenderGallery })))
 const LazyWorkPage = lazy(() => import('./components/WorkPage').then((m) => ({ default: m.WorkPage })))
 const LazyContactPage = lazy(() => import('./components/ContactPage').then((m) => ({ default: m.ContactPage })))
@@ -28,6 +31,8 @@ const LazyNotFoundPage = lazy(() => import('./components/NotFoundPage').then((m)
 const LazyPrivacyPage = lazy(() => import('./components/PrivacyPage').then((m) => ({ default: m.PrivacyPage })))
 const LazyTermsPage = lazy(() => import('./components/TermsPage').then((m) => ({ default: m.TermsPage })))
 const LazyThankYouPage = lazy(() => import('./components/ThankYouPage').then((m) => ({ default: m.ThankYouPage })))
+const LazyBlogIndex = lazy(() => import('./components/BlogIndex').then((m) => ({ default: m.BlogIndex })))
+const LazyBlogPost = lazy(() => import('./components/BlogPost').then((m) => ({ default: m.BlogPost })))
 
 // renderToString can't wait on React.lazy/Suspense, so the server entry passes
 // eagerly-imported equivalents in via this prop (see src/routes.server.ts and
@@ -35,7 +40,7 @@ const LazyThankYouPage = lazy(() => import('./components/ThankYouPage').then((m)
 // definitions above — and the client-bundle code-splitting they give us — are
 // completely unaffected.
 type RouteComponents = Partial<{
-  ProjectsGrid: typeof import('./components/ProjectsGrid').ProjectsGrid
+  WorkIndex: typeof import('./components/WorkIndex').WorkIndex
   RenderGallery: typeof import('./components/RenderGallery').RenderGallery
   WorkPage: typeof import('./components/WorkPage').WorkPage
   ContactPage: typeof import('./components/ContactPage').ContactPage
@@ -43,9 +48,11 @@ type RouteComponents = Partial<{
   PrivacyPage: typeof import('./components/PrivacyPage').PrivacyPage
   TermsPage: typeof import('./components/TermsPage').TermsPage
   ThankYouPage: typeof import('./components/ThankYouPage').ThankYouPage
+  BlogIndex: typeof import('./components/BlogIndex').BlogIndex
+  BlogPost: typeof import('./components/BlogPost').BlogPost
 }>
 
-type Page = 'home' | 'work' | 'renders' | 'contact' | 'privacy' | 'terms' | 'thankYou' | 'notFound'
+type Page = 'home' | 'work' | 'blog' | 'renders' | 'contact' | 'privacy' | 'terms' | 'thankYou' | 'notFound'
 
 type Route = { page: Page; slug?: string }
 
@@ -53,6 +60,9 @@ function getRoute(pathname: string): Route {
   const path = pathname.replace(/\/+$/, '') || '/'
   const workMatch = path.match(/^\/work\/([a-z0-9-]+)$/)
   if (workMatch) return { page: 'work', slug: workMatch[1] }
+  const blogMatch = path.match(/^\/blog\/([a-z0-9-]+)$/)
+  if (blogMatch) return blogPost(blogMatch[1]) ? { page: 'blog', slug: blogMatch[1] } : { page: 'notFound' }
+  if (path === '/blog') return { page: 'blog' }
   if (path === '/') return { page: 'home' }
   if (path === '/work') return { page: 'work' }
   if (path === '/renders') return { page: 'renders' }
@@ -73,12 +83,13 @@ export default function App({
   routeComponents?: RouteComponents
 } = {}) {
   useSmoothScroll()
+  useGlitchTitles()
   const [modalOpen, setModalOpen] = useState(false)
   const [loading, setLoading] = useState(initialLoading ?? true)
   const [path, setPath] = useState(() => initialPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/'))
   const [noticeVisible, setNoticeVisible] = useState(false)
 
-  const ProjectsGrid = routeComponents?.ProjectsGrid ?? (LazyProjectsGrid as ComponentType<any>)
+  const WorkIndex = routeComponents?.WorkIndex ?? (LazyWorkIndex as ComponentType<any>)
   const RenderGallery = routeComponents?.RenderGallery ?? (LazyRenderGallery as ComponentType<any>)
   const WorkPage = routeComponents?.WorkPage ?? (LazyWorkPage as ComponentType<any>)
   const ContactPage = routeComponents?.ContactPage ?? (LazyContactPage as ComponentType<any>)
@@ -86,6 +97,8 @@ export default function App({
   const PrivacyPage = routeComponents?.PrivacyPage ?? (LazyPrivacyPage as ComponentType<any>)
   const TermsPage = routeComponents?.TermsPage ?? (LazyTermsPage as ComponentType<any>)
   const ThankYouPage = routeComponents?.ThankYouPage ?? (LazyThankYouPage as ComponentType<any>)
+  const BlogIndex = routeComponents?.BlogIndex ?? (LazyBlogIndex as ComponentType<any>)
+  const BlogPost = routeComponents?.BlogPost ?? (LazyBlogPost as ComponentType<any>)
 
   useEffect(() => {
     document.body.style.overflow = loading ? 'hidden' : ''
@@ -180,7 +193,13 @@ export default function App({
           slug ? (
             <WorkPage activeSlug={slug} onNavigate={navigateToPath} />
           ) : (
-            <ProjectsGrid onNavigate={navigateToPath} />
+            <WorkIndex onNavigate={navigateToPath} />
+          )
+        ) : page === 'blog' ? (
+          slug ? (
+            <BlogPost key={slug} post={blogPost(slug)!} onNavigate={navigateToPath} />
+          ) : (
+            <BlogIndex onNavigate={navigateToPath} />
           )
         ) : page === 'renders' ? (
           <RenderGallery />
@@ -194,13 +213,16 @@ export default function App({
           <main className="routeEnter">
             <Hero onBooking={() => setModalOpen(true)} onSeeWork={() => navigateToPath('/work')} />
             <div className="heroSpacer" aria-hidden="true" />
+            <ClientStrip />
+            <SelectedWork onNavigate={navigateToPath} />
             <Testimonials />
             <Services />
             <Faq />
           </main>
         )}
       </Suspense>
-      <Footer onNavigate={navigateToPath} />
+      {/* The render gallery is a full-screen canvas: the wheel pans it, so there is nothing to scroll to. */}
+      {page !== 'renders' && <Footer onNavigate={navigateToPath} />}
       <BackToTop
         suppressed={noticeVisible}
         raised={!noticeVisible && page !== 'contact' && page !== 'notFound'}

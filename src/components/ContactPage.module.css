@@ -1,109 +1,217 @@
 .page {
   position: relative;
-  background: var(--noc-black);
-  min-height: 100vh;
   min-height: 100dvh;
   padding-top: var(--page-padding-top);
+  background: var(--noc-black);
 }
 
-/* FaultyTerminal backdrop — this page only. .page's flat background stays as a
-   fallback in case WebGL fails to init. */
-.terminalBg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: auto;
+/* Each section keeps the site's edges; anchors land clear of the nav. */
+.anchor {
+  scroll-margin-top: 80px;
 }
 
-.inner {
-  max-width: var(--max-width);
-  margin: 0 auto;
+/* ── Choose how to start ────────────────────── */
+.hero {
+  padding-top: clamp(24px, 6svh, 72px);
+  padding-bottom: clamp(40px, 8svh, 88px);
 }
 
-/* Sits over the FaultyTerminal backdrop — a frosted panel so the animated
-   pattern reads as ambience, not noise, behind the "Join our team" copy.
-   Width matches ProjectIntake's/Cta's cards: same section-level horizontal
-   inset (gutter + site-padding), inner just fills the available space. */
-.section .inner {
-  background: var(--noc-nav-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  padding: 40px;
-  border-radius: 20px;
-}
-
-/* ── Canvas wrapper ─────────────────────────── */
-.sectionWrap {
-  position: relative;
-  z-index: 1;
-  overflow: hidden;
-}
-
-/* ── Shared section layout ──────────────────── */
-.section {
-  padding: 80px calc(var(--gutter) + var(--site-padding));
-  border-bottom: 1px solid var(--noc-grey-2);
-  position: relative;
-  z-index: 1;
-}
-
-.sectionLabel {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.kicker {
+  font-size: 14px;
   color: var(--noc-grey-4);
-  margin-bottom: 32px;
   text-align: left;
 }
 
-/* ── Join our team ──────────────────────────── */
-.joinText {
-  font-size: clamp(16px, 1.8vw, 20px);
-  line-height: 1.7;
+.title {
+  max-width: 16ch;
+  margin-top: 14px;
+  font-size: clamp(40px, 6vw, 88px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.lead {
+  margin-top: 20px;
+  font-size: var(--fs-lead);
   color: var(--noc-grey-5);
-  max-width: 900px;
-  margin-bottom: 32px;
-  text-align: justify;
-  hyphens: none;
+  text-align: left;
 }
 
-.joinEmail {
-  display: inline-block;
-  font-size: clamp(20px, 2.5vw, 32px);
-  font-weight: 700;
+.routes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: clamp(32px, 6svh, 56px);
+  list-style: none;
+}
+
+.route,
+.direct {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 24px;
+  border: 1px solid var(--noc-grey-2);
+  border-radius: 16px;
+  color: inherit;
+  background: var(--noc-nav-bg);
+  text-decoration: none;
+}
+
+.route {
+  transition: border-color 0.25s, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.route:hover,
+.route:focus-visible {
+  border-color: var(--noc-white);
+  transform: translateY(-3px);
+}
+
+.step {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--noc-grey-4);
+}
+
+.step span {
+  font-family: 'Jacquarda Bastarda 9', var(--noc-font);
+  font-size: 18px;
+}
+
+.route strong,
+.direct strong {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1.15;
   letter-spacing: -0.02em;
-  color: var(--noc-white);
-  margin-bottom: 10px;
-  transition: color 0.2s;
 }
 
-.joinEmail:hover {
-  color: var(--noc-accent);
+.routeText {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--noc-grey-5);
 }
 
-.joinPhone {
-  display: block;
+.routeGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.directLink {
   width: fit-content;
-  font-size: clamp(18px, 2vw, 26px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  font-weight: 500;
   color: var(--noc-white);
-  margin-bottom: 40px;
-  transition: color 0.2s;
+  text-decoration: underline;
+  text-decoration-color: var(--noc-grey-3);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
 }
 
-.joinPhone:hover {
-  color: var(--noc-accent);
+.directLink:hover {
+  text-decoration-color: var(--noc-accent);
 }
 
-.fraudNotice {
+.direct .routeText {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* ── What happens next ──────────────────────── */
+.next,
+.careers {
+  padding-top: clamp(56px, 10svh, 104px);
+  padding-bottom: clamp(56px, 10svh, 104px);
+  border-top: 1px solid var(--noc-grey-2);
+}
+
+.nextSteps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+  list-style: none;
+}
+
+.nextSteps span {
+  font-family: 'Jacquarda Bastarda 9', var(--noc-font);
+  font-size: 22px;
+  color: var(--noc-grey-4);
+}
+
+.nextSteps h2 {
+  margin-top: 8px;
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.nextSteps p {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--noc-grey-5);
+  text-align: left;
+}
+
+/* ── Careers ────────────────────────────────── */
+.careersBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px clamp(24px, 4vw, 64px);
+}
+
+.careersText {
+  max-width: 46ch;
+  margin-bottom: 16px;
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--noc-grey-5);
+  text-align: left;
+}
+
+.fraud {
+  padding: 18px 20px;
+  border: 1px solid var(--noc-grey-2);
+  border-radius: 12px;
   font-size: 13px;
   line-height: 1.7;
   color: var(--noc-grey-4);
-  padding: 20px 24px;
-  border: 1px solid var(--noc-grey-2);
-  border-radius: 8px;
-  text-align: justify;
-  hyphens: none;
+  text-align: left;
+}
+
+.fraud strong {
+  font-weight: 600;
+  color: var(--noc-white);
+}
+
+@media (max-width: 900px) {
+  .routes,
+  .nextSteps,
+  .careersBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding-top: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route {
+    transition: none;
+  }
 }

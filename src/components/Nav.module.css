@@ -27,7 +27,7 @@
   backdrop-filter: none;
 }
 
-.navMenuOpen .left,
+.navMenuOpen .brand,
 .navMenuOpen .links,
 .navMenuOpen .ctaDesktop,
 .navMenuOpen .progressTrack {
@@ -39,36 +39,59 @@
   pointer-events: auto;
 }
 
-/* ── LEFT ─────────────────────────────────── */
-.left {
+/* Website case studies: the nav takes the client's page colours, whatever the theme. */
+:global(html[data-case-study]) .nav:not(.navMenuOpen) {
+  --noc-white: var(--cs-ink);
+  --noc-black: var(--cs-paper);
+  --noc-grey-4: color-mix(in srgb, var(--cs-ink) 64%, transparent);
+  --noc-grey-2: color-mix(in srgb, var(--cs-ink) 14%, transparent);
+  --noc-glass-bg: color-mix(in srgb, var(--cs-ink) 6%, transparent);
+  --noc-nav-bg: color-mix(in srgb, var(--cs-paper) 92%, transparent);
+  background: var(--noc-nav-bg);
+}
+
+/* ── CENTRE — wordmark ────────────────────── */
+/* Columns are set explicitly so it stays centred when the links are hidden. */
+.brand {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 12px;
+  justify-self: center;
 }
 
 .logo {
   display: inline-flex;
   align-items: center;
-  height: 38px;
+  height: 40px;
   flex-shrink: 0;
   color: var(--noc-white);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1;
   letter-spacing: -0.03em;
 }
 
-/* ── CENTRE — desktop links ───────────────── */
+/* ── LEFT — desktop links ─────────────────── */
 .links {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
+  align-items: center;
   gap: 40px;
   list-style: none;
-  justify-content: center;
+  justify-self: start;
 }
 
+/* Links, the Work menu button, the clock and the wordmark share one 40px box and a
+   line-height of 1, so their text sits on exactly the same line. */
 .links a {
-  font-size: 13px;
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
   color: var(--noc-grey-4);
   transition: color 0.2s;
 }
@@ -83,15 +106,36 @@
 
 /* ── RIGHT ────────────────────────────────── */
 .right {
+  grid-column: 3;
+  grid-row: 1;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
   justify-self: end;
 }
 
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em; /* the spaces around the dot, which a flex box drops */
+  height: 40px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--noc-grey-4);
+}
+
+@media (max-width: 1100px) {
+  .clock {
+    display: none;
+  }
+}
+
 .cta {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--noc-white);
   background: var(--noc-glass-bg);
   backdrop-filter: blur(12px);
@@ -107,6 +151,10 @@
 
 /* ── HAMBURGER ────────────────────────────── */
 .hamburger {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  margin-left: -9px; /* line the bars up with the page edge */
   display: none;
   position: relative;
   justify-content: center;
@@ -187,18 +235,19 @@
 /* ── DRAWER ───────────────────────────────── */
 .drawer {
   position: fixed;
-  top: 0; right: 0;
+  top: 0; left: 0;
   z-index: 300;
   width: min(320px, 85vw);
   height: 100vh;
   height: 100dvh;
   background: var(--noc-black);
-  border-left: 1px solid var(--noc-grey-2);
+  border-right: 1px solid var(--noc-grey-2);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 80px 40px 60px;
-  transform: translateX(100%);
+  box-sizing: border-box;
+  padding: 88px 24px calc(24px + env(safe-area-inset-bottom, 0px))
+           min(calc(var(--gutter) + var(--site-padding)), 40px);
+  transform: translateX(-100%);
   transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
   overflow-y: auto;
 }
@@ -209,15 +258,12 @@
 
 .drawerLinks {
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  margin-bottom: 48px;
+  margin-bottom: 32px;
 }
 
 .drawerItem {
   opacity: 0;
-  transform: translateX(16px);
+  transform: translateX(-16px);
   transition: opacity 0.4s cubic-bezier(0.16,1,0.3,1),
               transform 0.4s cubic-bezier(0.16,1,0.3,1);
   border-bottom: 1px solid var(--noc-grey-2);
@@ -229,83 +275,55 @@
 }
 
 .drawerItem a {
-  display: block;
-  font-size: 28px;
+  display: flex;
+  align-items: center;
+  min-height: 68px;
+  font-size: 22px;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--noc-white);
-  padding: 20px 0;
-  transition: color 0.2s;
 }
 
-.drawerItem a:hover { color: var(--noc-grey-5); }
-
-.drawerGroupLabel {
-  opacity: 0;
-  transform: translateX(16px);
-  transition: opacity 0.4s cubic-bezier(0.16,1,0.3,1),
-              transform 0.4s cubic-bezier(0.16,1,0.3,1);
+/* Orange dot on the current page, as in the desktop menu. */
+.drawerItem a[aria-current]::before {
+  content: '';
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--noc-accent);
 }
 
-.drawerOpen .drawerGroupLabel {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.drawerGroupLabel span {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--noc-grey-4);
-  padding: 20px 0 10px;
-}
-
-.drawerSubItem {
-  opacity: 0;
-  transform: translateX(16px);
-  transition: opacity 0.4s cubic-bezier(0.16,1,0.3,1),
-              transform 0.4s cubic-bezier(0.16,1,0.3,1);
-  border-bottom: 1px solid var(--noc-grey-2);
-}
-
-.drawerOpen .drawerSubItem {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.drawerSubItem a {
-  display: block;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--noc-grey-5);
-  padding: 14px 0 14px 18px;
-  transition: color 0.2s;
-}
-
-.drawerSubItem a:hover { color: var(--noc-white); }
-
-.drawerCta {
-  display: inline-block;
+.drawerItem a span {
+  margin-left: auto;
+  padding-left: 12px;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--noc-black);
-  background: var(--noc-white);
-  padding: 14px 32px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--noc-grey-5);
+}
+
+/* Full width, resting at the foot of the panel. */
+.drawerCta {
+  display: block;
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 16px 24px;
   border-radius: 999px;
   border: 1px solid var(--noc-grey-3);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--noc-black);
+  background: var(--noc-white);
   transition: opacity 0.2s;
-  align-self: flex-start;
 }
 
 .drawerCta:hover { opacity: 0.85; }
 
 /* ── RESPONSIVE ───────────────────────────── */
 @media (max-width: 1024px) {
-  .nav {
-    grid-template-columns: 1fr 1fr;
-  }
-
   .links {
     display: none;
   }
@@ -319,6 +337,48 @@
 @media (max-width: 1024px) {
   .ctaDesktop {
     display: none;
+  }
+}
+
+/* ── Render gallery on phones and tablets ─────
+   The theme switch moves from the top bar into the menu. */
+.barToggle {
+  display: flex;
+}
+
+.drawerToggle {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .onGallery .barToggle {
+    display: none;
+  }
+
+  /* The open top bar lies over the top of the menu. Let taps through to the theme
+     switch (and to "tap outside to close"), keeping only the close button. */
+  .navMenuOpen.onGallery,
+  .navMenuOpen.onGallery .right {
+    pointer-events: none;
+  }
+
+  .navMenuOpen.onGallery .hamburger {
+    pointer-events: auto;
+  }
+
+  /* Top right of the menu, level with its close button. */
+  .drawerToggle {
+    position: absolute;
+    top: 21px; /* the switch is 30px tall; the close button is centred 36px down */
+    right: 24px;
+    display: flex;
+  }
+}
+
+/* Narrow phones: tighten the right-hand controls so the centred wordmark has room. */
+@media (max-width: 380px) {
+  .right {
+    gap: 10px;
   }
 }
 

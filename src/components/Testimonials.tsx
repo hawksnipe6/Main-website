@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import styles from './Testimonials.module.css'
+import { PixelArrow } from './PixelArrow'
 
 type Testimonial = {
   quote: string
@@ -9,16 +10,27 @@ type Testimonial = {
   invertLogo?: boolean
 }
 
-const TESTIMONIALS: Testimonial[] = [
-  { quote: 'Clear thinking. Fast execution. No wasted motion.', company: 'Armor', logo: '/logos/armor-new.png', person: 'Sidhdhi Subhedar' },
-  { quote: 'They simplified the brief and made the outcome sharper.', company: 'Pixelpaw Labs', logo: '/logos/pixelpaw-new.png', person: 'Sharath Naik' },
-  { quote: 'Strong craft, tight process, and clean handoff.', company: "D'MOS", logo: '/logos/dmos-new.png', person: 'Rithvick' },
-  { quote: 'Every decision felt intentional from first call to final file.', company: 'WEHEAR', logo: '/logos/wehear-new.png', person: 'Devansu Khorasia' },
-  { quote: 'The work felt precise, useful, and built to scale.', company: 'Khamir', logo: '/logos/khamir-new.png', person: 'Design Lead' },
-  { quote: 'A studio that understands brand thinking as deeply as visual craft.', company: 'Aerpace', logo: '/logos/aerpace-new.png', person: 'Ksihtij Srivastava' },
-  { quote: 'They understood the brief before we even finished explaining it.', company: 'Pen Lounge', logo: '/logos/penlounge-new.png', person: 'Vikrant Mahadane' },
-  { quote: 'Sharp output, clean handoff, and a team that actually listens.', company: 'Mirch Masala Media', logo: '/logos/MIRCHMASALAMEDA_LOGO.png', person: 'Kevin Kanani', invertLogo: true },
+export const TESTIMONIALS: Testimonial[] = [
+  { quote: 'Clear thinking. Fast execution. No wasted motion.', company: 'Armor', logo: '/logos/armor-new.webp', person: 'Sidhdhi Subhedar' },
+  { quote: 'They simplified the brief and made the outcome sharper.', company: 'Pixelpaw Labs', logo: '/logos/pixelpaw-new.webp', person: 'Sharath Naik' },
+  { quote: 'Strong craft, tight process, and clean handoff.', company: "D'MOS", logo: '/logos/dmos-new.webp', person: 'Rithvick' },
+  { quote: 'Every decision felt intentional from first call to final file.', company: 'WEHEAR', logo: '/logos/wehear-new.webp', person: 'Devansu Khorasia' },
+  { quote: 'The work felt precise, useful, and built to scale.', company: 'Khamir', logo: '/logos/khamir-new.webp', person: 'Design Lead' },
+  { quote: 'A studio that understands brand thinking as deeply as visual craft.', company: 'Aerpace', logo: '/logos/aerpace-new.webp', person: 'Ksihtij Srivastava' },
+  { quote: 'They understood the brief before we even finished explaining it.', company: 'Pen Lounge', logo: '/logos/penlounge-new.webp', person: 'Vikrant Mahadane' },
+  { quote: 'Sharp output, clean handoff, and a team that actually listens.', company: 'Mirch Masala Media', logo: '/logos/MIRCHMASALAMEDA_LOGO.webp', person: 'Kevin Kanani', invertLogo: true },
 ]
+
+/** A drawn arrow, twice: on hover the first slides out and the second slides in. */
+function Arrow({ dir }: { dir: 'prev' | 'next' }) {
+  return (
+    <>
+      {[0, 1].map((i) => (
+        <PixelArrow key={i} dir={dir === 'next' ? 'right' : 'left'} size={18} />
+      ))}
+    </>
+  )
+}
 
 export function Testimonials() {
   const [start, setStart] = useState(0)
@@ -37,10 +49,8 @@ export function Testimonials() {
 
   return (
     <section id="testimonials" className={styles.section}>
-      <div className={styles.header}>
-        <h2 className="section-title reveal">
-          What the work<br />feels like.
-        </h2>
+      <div className={`${styles.header} section-head`}>
+        <h2 className="section-title reveal" data-glitch="">What the work feels like.</h2>
       </div>
 
       <div className={`${styles.carousel} reveal reveal-d2`} aria-label="Testimonials carousel">
@@ -78,12 +88,14 @@ export function Testimonials() {
         </div>
 
         <div className={styles.controls}>
-          <button className={styles.arrow} onClick={() => move(-1)} aria-label="Previous testimonial">
-            ←
-          </button>
-          <button className={styles.arrow} onClick={() => move(1)} aria-label="Next testimonial">
-            →
-          </button>
+          <div className={styles.arrows}>
+            <button className={`${styles.arrow} ${styles.prev}`} onClick={() => move(-1)} aria-label="Previous testimonial">
+              <Arrow dir="prev" />
+            </button>
+            <button className={`${styles.arrow} ${styles.next}`} onClick={() => move(1)} aria-label="Next testimonial">
+              <Arrow dir="next" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

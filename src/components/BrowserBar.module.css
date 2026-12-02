@@ -1,0 +1,85 @@
+.bar {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 1fr minmax(0, 2.4fr) 1fr;
+  align-items: center;
+  gap: 2cqw;
+  height: 5cqw;
+  padding: 0 2.2cqw;
+  color: #8e8e93;
+  background: linear-gradient(#fbfbfc, #f3f3f5);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', var(--noc-font);
+}
+
+.bar svg {
+  display: block;
+  width: 2.1cqw;
+  height: 2.1cqw;
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  gap: 1.9cqw;
+}
+
+.end {
+  justify-content: flex-end;
+}
+
+.off {
+  opacity: 0.4;
+}
+
+/* The address field: "aA" on the left, the page in the middle, reload on the right. */
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.3cqw;
+  padding: 0 1.2cqw;
+  border-radius: 1cqw;
+  background: rgba(118, 118, 128, 0.12);
+}
+
+.field > svg {
+  width: 1.6cqw;
+  height: 1.6cqw;
+}
+
+.aa {
+  font-size: 1.25cqw;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.aa b {
+  font-size: 1.6cqw;
+  font-weight: 500;
+}
+
+.url {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  min-width: 0;
+  font-size: 1.45cqw;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #1c1c1e;
+}
+
+.url svg {
+  width: 1.3cqw;
+  height: 1.3cqw;
+  flex-shrink: 0;
+  color: #3c3c43;
+}
+
+.url > span {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}

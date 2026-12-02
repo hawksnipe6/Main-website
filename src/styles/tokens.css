@@ -5,7 +5,7 @@
   --noc-grey-1:  #E8E7E3;
   --noc-grey-2:  #D0CFCB;
   --noc-grey-3:  #AAAAAA;
-  --noc-grey-4:  #888888;
+  --noc-grey-4:  #6b6b68; /* was #888: 3.2:1 on the page, now 5:1 */
   --noc-grey-5:  #555555;
   --noc-grey-6:  #2A2A2A;
 
@@ -46,7 +46,18 @@
   --site-padding: 40px;
   --max-width: 1440px;
   --page-padding-top: 100px;
-  --section-padding-v: 70px;
+  /* One rhythm for every section: its vertical padding, and the gap between a
+     section's heading and its content. */
+  --section-padding-v: clamp(72px, 11vh, 120px);
+  --space-head: clamp(40px, 6vh, 64px);
+
+  /* One type scale. Headings and text are regular (400); 500 is for buttons and
+     names. Nothing is smaller than 14px. */
+  --fs-h2: clamp(32px, 4vw, 56px);
+  --fs-h3: clamp(22px, 1.9vw, 28px);
+  --fs-lead: clamp(17px, 1.35vw, 19px);
+  --fs-body: 16px;
+  --fs-small: 14px;
 }
 
 [data-theme='dark'] {
@@ -55,7 +66,7 @@
   --noc-grey-1:  #1A1A1A;
   --noc-grey-2:  #2A2A2A;
   --noc-grey-3:  #444444;
-  --noc-grey-4:  #666666;
+  --noc-grey-4:  #8c8c8c; /* was #666: 3.6:1 on the page, now 5.8:1 */
   --noc-grey-5:  #999999;
   --noc-grey-6:  #CCCCCC;
 
@@ -76,6 +87,13 @@
   :root {
     --gutter: 24px;
     --site-padding: 20px;
-    --section-padding-v: 40px;
+    --section-padding-v: 56px;
+  }
+}
+
+/* Phones: gutter + site-padding = a 24px page edge for the nav, content and footer. */
+@media (max-width: 640px) {
+  :root {
+    --gutter: 4px;
   }
 }

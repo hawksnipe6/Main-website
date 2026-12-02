@@ -21,12 +21,9 @@ function FaqItem({ question, answer }: FaqEntry) {
 export function Faq() {
   return (
     <section id="faq" className={styles.section}>
-      <div className={styles.header}>
-        <div>
-          <h2 className="section-title reveal">
-            Questions we hear<br />before the first call.
-          </h2>
-        </div>
+      <div className={`${styles.header} section-head`}>
+        <p className="section-kicker">Questions</p>
+        <h2 className="section-title reveal" data-glitch="">Questions we hear before the first call.</h2>
       </div>
       <div className={`${styles.list} reveal reveal-d2`}>
         {FAQS.map((faq) => (

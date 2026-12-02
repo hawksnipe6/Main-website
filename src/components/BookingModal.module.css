@@ -30,7 +30,9 @@
 }
 
 .modalWide {
-  max-width: 760px;
+  max-width: 1080px;
+  max-height: calc(100svh - 48px);
+  overflow-y: auto;
 }
 
 @keyframes slideUp {

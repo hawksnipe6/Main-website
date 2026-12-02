@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import styles from './MartandCaseStudy.module.css'
 import { Footer } from './Footer'
+import { MARTAND_PHOTOS as GALLERY } from '../data/projectImages'
+import { PixelArrow } from './PixelArrow'
 
 // useLayoutEffect warns when it runs during SSR (it can't — there's no paint
 // to run before). Falling back to useEffect there is exactly what React's own
@@ -47,16 +49,6 @@ function segmentOpacity(seg: Segment, t: number): number {
 // version on #0D0D0D, so the letterbox matches the page background in each theme.
 const VIDEO_SRC_LIGHT = '/martand.mp4'
 const VIDEO_SRC_DARK = '/martand-dark.mp4'
-
-// Natural pixel dimensions, used only as width/height attributes so the
-// browser can reserve the correct space per image before it loads (avoids
-// layout shift) — CSS still controls the actual rendered size.
-const GALLERY = [
-  { src: '/pen-lounge/1.webp', width: 1200, height: 900 },
-  { src: '/pen-lounge/2.webp', width: 1200, height: 1601 },
-  { src: '/pen-lounge/4.webp', width: 1200, height: 1500 },
-  { src: '/pen-lounge/5.webp', width: 1200, height: 1500 },
-]
 
 const MUTE_KEY = 'penlounge-device-muted'
 
@@ -179,9 +171,7 @@ function MartandDesktop({ onBack, onNavigate }: { onBack: () => void; onNavigate
           )}
 
           <button className={styles.backBtn} onClick={onBack} aria-label="Back to all work">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <PixelArrow dir="left" size={18} />
             All work
           </button>
 
@@ -204,9 +194,7 @@ function MartandDesktop({ onBack, onNavigate }: { onBack: () => void; onNavigate
 
           <div ref={hintRef} className={styles.scrollHint}>
             <span>Scroll down</span>
-            <svg width="14" height="18" viewBox="0 0 14 18" fill="none" aria-hidden="true">
-              <path d="M7 2V16M7 16L3 12M7 16L11 12" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <PixelArrow dir="down" size={18} />
           </div>
         </div>
       </div>
@@ -306,9 +294,7 @@ function MartandReveal({ onNavigate }: { onNavigate?: (path: string) => void }) 
             rel="noreferrer"
           >
             Visit The Pen Lounge
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M3 7H11M11 7L7 3M11 7L7 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <PixelArrow dir="right" size={18} />
           </a>
         </div>
       </section>
@@ -357,9 +343,7 @@ function MartandMobile({ onBack, onNavigate }: { onBack: () => void; onNavigate?
   return (
     <div className={styles.overlay}>
       <button className={styles.backBtn} onClick={onBack} aria-label="Back to all work">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <PixelArrow dir="left" size={18} />
         All work
       </button>
 

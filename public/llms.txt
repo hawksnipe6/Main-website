@@ -1,0 +1,42 @@
+# Nocturnal
+
+> Nocturnal (also written nctrnl) is a multidisciplinary design studio in Mumbai, India. One team designs the object, the interface, the brand and the film: industrial design from sterling silver instruments to consumer hardware, website design and development, UI/UX systems, brand and graphic design, motion and CGI.
+
+Nocturnal works with clients in India and abroad. Projects start with a free 30-minute strategy call or a short written brief.
+
+## Studio
+
+- [Home](https://getnctrnl.com/): what the studio does, selected work, services and common questions
+- [Work](https://getnctrnl.com/work): every project, newest first
+- [Render Gallery](https://getnctrnl.com/renders): CGI and product visualisation studies
+- [Contact](https://getnctrnl.com/contact): book a strategy call, send a brief, or email work@getnctrnl.com
+
+## Website case studies
+
+- [LAVA CASA](https://getnctrnl.com/work/lava-casa): e-commerce showroom for a Dubai maker of stone counters, bathrooms and interiors; includes a shower builder, finish choosers, project pages and a heuristic evaluation of the live site
+- [Anaah](https://getnctrnl.com/work/anaah): online store for water-free hair, face and body care from India
+
+## Product and interface work
+
+- [Martand](https://getnctrnl.com/work/martand): sterling silver fountain pen for The Pen Lounge
+- [Alivio](https://getnctrnl.com/work/alivio): posture corrector and TENS device
+- [Audio 1](https://getnctrnl.com/work/audio-1): home audio speaker, industrial design and interface detailing
+- [OSMO Vision 1](https://getnctrnl.com/work/osmo): binocular product development
+- [Bedizen](https://getnctrnl.com/work/bedizen): cranial audio headset with a connected app
+- [Ice Tray](https://getnctrnl.com/work/ice-tray): universal design study
+- [Sailfish](https://getnctrnl.com/work/sailfish): hyperloop commuting app
+- [Medwise](https://getnctrnl.com/work/medwise): drug-drug interaction app
+- [EV Charging](https://getnctrnl.com/work/ev-charging): service and system design for EV charging
+- [Palan](https://getnctrnl.com/work/palan): packaging design
+- [Armor](https://getnctrnl.com/work/armor): brand visuals and campaign system
+
+## Journal
+
+- [Journal](https://getnctrnl.com/blog): practical writing on website and product design
+- [How we design a website in five moves](https://getnctrnl.com/blog/five-moves-website-design-process): Understand, Probe, Layout, Shape, Engage
+- [What a heuristic evaluation tells you about your website](https://getnctrnl.com/blog/heuristic-evaluation-website)
+
+## Optional
+
+- [Privacy](https://getnctrnl.com/privacy)
+- [Terms](https://getnctrnl.com/terms)

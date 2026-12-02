@@ -1,0 +1,129 @@
+.page {
+  padding-top: 72px; /* clears the fixed nav */
+}
+
+/* Phones and touch screens use WorkPages instead of this layout. */
+.layout,
+.peek {
+  display: none;
+}
+
+/* ── Desktop: small index left, recent project right ────── */
+@media (min-width: 901px) and (hover: hover) {
+  .page {
+    padding: 72px calc(var(--gutter) + var(--site-padding)) 0;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: clamp(290px, 31%, 400px) minmax(0, 1fr);
+    column-gap: clamp(40px, 5vw, 80px);
+    align-items: start;
+    max-width: var(--max-width);
+    margin: 0 auto;
+  }
+
+  .featured {
+    min-width: 0;
+  }
+
+  .index {
+    margin-top: 24px;
+  }
+
+  .index ul {
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    border-bottom: 1px solid var(--noc-grey-2);
+    font-size: 12px;
+    color: var(--noc-white);
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .row:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .rowName,
+  .rowType,
+  .rowYear {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .rowName {
+    font-weight: 500;
+  }
+
+  .rowType,
+  .rowYear {
+    color: var(--noc-grey-5);
+  }
+
+  .rowYear {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The same orange dot the menu uses for "you are here". */
+  .rowName::before {
+    content: '';
+    display: inline-block;
+    width: 0;
+    height: 6px;
+    margin-right: 0;
+    border-radius: 50%;
+    background: var(--noc-accent);
+    vertical-align: 1px;
+  }
+
+  .row:hover span,
+  .row[aria-current] span {
+    color: var(--noc-white);
+  }
+
+  .row[aria-current] {
+    border-bottom-color: var(--noc-white);
+  }
+
+  .row[aria-current] .rowName {
+    font-weight: 700;
+  }
+
+  .row[aria-current] .rowName::before {
+    width: 6px;
+    margin-right: 7px;
+  }
+
+  /* Small preview that floats beside the row being pointed at. */
+  .peek {
+    display: block;
+    position: fixed;
+    z-index: 150; /* under the nav and the cursor */
+    top: 0;
+    left: 0;
+    width: 320px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .peek[data-show] {
+    opacity: 1;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .peek {
+    transition: none;
+  }
+}

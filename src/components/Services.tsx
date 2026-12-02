@@ -112,21 +112,21 @@ const SERVICES = [
         num: '01',
         title: '3D Brand Frames',
         body: 'Objects and scenes shaped into clean motion-ready visual anchors.',
-        image: '/motion-process-01.jpg',
+        image: '/motion-process-01.webp',
         imageFit: 'contain',
       },
       {
         num: '02',
         title: 'Promo Visuals',
         body: 'Product-led motion stills framed for campaigns and social circulation.',
-        image: '/motion-process-02.png',
+        image: '/motion-process-02.webp',
         imageFit: 'contain',
       },
       {
         num: '03',
         title: 'Motion Experiments',
         body: 'Loops and exploratory studies used to test energy, pacing, and feel.',
-        image: '/motion-process-03.jpg',
+        image: '/motion-process-03.webp',
         imageFit: 'contain',
       },
       {
@@ -151,16 +151,15 @@ export function Services() {
 
   return (
     <section id="services" className={styles.services}>
-      <div className={styles.header}>
+      <div className={`${styles.header} section-head`}>
+        <p className="section-kicker">Services</p>
         <div>
-          <h2 className="section-title reveal">
-            What You Get
-          </h2>
+          <h2 className="section-title reveal" data-glitch="">What you get</h2>
+          <p className="section-body reveal reveal-d1">
+            One studio holds the object, the brand, the interface, and the film.
+            Nothing gets lost in a handoff.
+          </p>
         </div>
-        <p className="section-body reveal reveal-d1">
-          One studio holds the object, the brand, the interface, and the film.
-          Nothing gets lost in a handoff.
-        </p>
       </div>
 
       <div className={styles.grid}>

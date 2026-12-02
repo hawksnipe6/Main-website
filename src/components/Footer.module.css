@@ -1,12 +1,15 @@
+/* The footer reads top to bottom: one closing line with a way to start, four
+   quiet columns, the studio's name set as large as the page allows, then the
+   legal line. */
 .footer {
-  padding: 64px calc(var(--gutter) + var(--site-padding)) 36px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  padding: 0 calc(var(--gutter) + var(--site-padding)) 28px;
   background: var(--noc-black);
   border-top: 1px solid var(--noc-grey-2);
 }
 
-/* Must stay above any fixed full-page backdrop (home's pinned Hero, the
-   Contact page's FaultyTerminal) — otherwise it paints underneath, since an
-   unpositioned in-flow section paints below a fixed, z-indexed layer. */
+/* Must stay above any fixed full-page backdrop (home's pinned Hero). */
 @media (min-width: 769px) {
   .footer {
     position: relative;
@@ -14,18 +17,90 @@
   }
 }
 
+.inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+/* ── Closing line ────────────────────────────── */
+.closing {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 20px clamp(24px, 4vw, 64px);
+  padding: var(--section-padding-v) 0 clamp(48px, 7vh, 72px);
+  border-bottom: 1px solid var(--noc-grey-2);
+}
+
+.label {
+  display: flex;
+  gap: 12px;
+  padding-top: calc(var(--fs-h2) * 0.3);
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  color: var(--noc-white);
+}
+
+.label span {
+  color: var(--noc-grey-4);
+}
+
+.closingTitle {
+  max-width: 26ch;
+  font-size: clamp(22px, 2.5vw, 38px); /* half the size it was (up to 76px before) */
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--noc-white);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  margin-top: clamp(28px, 5vh, 48px);
+}
+
+.start {
+  padding: 15px 26px;
+  font-size: 15px;
+}
+
+.mail {
+  position: relative;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--noc-white);
+}
+
+/* The underline draws in from the left. */
+.mail::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  left: 0;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0.25);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease);
+}
+
+.mail:hover::after,
+.mail:focus-visible::after {
+  transform: none;
+}
+
+/* ── Columns ─────────────────────────────────── */
 .top {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
-  column-gap: clamp(32px, 5vw, 96px);
-  width: 100%;
-  max-width: var(--max-width);
-  margin-left: auto;
-  margin-right: auto;
-  margin-bottom: 48px;
-  padding-bottom: 56px;
-  border-bottom: 1px solid var(--noc-grey-2);
-  justify-items: start;
+  column-gap: clamp(24px, 4vw, 72px);
+  padding: 48px 0 8px;
 }
 
 .colBrand,
@@ -33,20 +108,25 @@
   min-width: 0;
 }
 
-.logo {
-  display: block;
-  width: fit-content;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--noc-white);
-  margin-bottom: 20px;
+.colTitle {
+  margin-bottom: 16px;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--noc-grey-4);
 }
 
 .tagline {
-  max-width: 360px;
-  font-size: 13px;
+  max-width: 340px;
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: left;
+  color: var(--noc-white);
+}
+
+.place {
+  margin-top: 10px;
+  font-size: 14px;
   color: var(--noc-grey-4);
-  line-height: 1.65;
 }
 
 .subscribeForm {
@@ -64,7 +144,7 @@
   border: 1px solid var(--noc-grey-2);
   background: var(--noc-glass-bg);
   color: var(--noc-white);
-  font-size: 13px;
+  font-size: 16px;
   font-family: var(--noc-font);
   transition: border-color 0.2s;
 }
@@ -84,8 +164,8 @@
   border: 1px solid var(--noc-accent);
   background: var(--noc-accent);
   color: #0d0d0d;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   font-family: var(--noc-font);
   white-space: nowrap;
   cursor: pointer;
@@ -103,82 +183,141 @@
 
 .subscribeSuccess {
   margin-top: 20px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--noc-white);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .subscribeError {
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--noc-accent);
 }
 
+
 .colLinks {
-  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
   align-items: flex-start;
+  gap: 10px;
+  list-style: none;
 }
 
 .colLinks a,
 .linkButton {
-  font-size: 13px;
-  color: var(--noc-grey-5);
-  transition: color 0.2s ease, transform 0.2s ease;
-}
-
-.linkButton {
-  display: inline-flex;
+  position: relative;
   padding: 0;
-  font-weight: 400;
-  text-align: left;
-}
-
-.colLinks a:hover,
-.linkButton:hover {
+  border: 0;
+  background: none;
+  font-family: var(--noc-font);
+  font-size: 15px;
   color: var(--noc-white);
-  transform: translateX(2px);
+  cursor: pointer;
 }
 
-.socialRow {
+/* Each link's underline draws in on hover. */
+.colLinks a::after,
+.linkButton::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease);
+}
+
+.colLinks a:hover::after,
+.linkButton:hover::after,
+.colLinks a:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ── Wordmark ────────────────────────────────── */
+/* Sized so the name spans the content width. */
+/* "Nocturnal" at this weight and spacing is 3.965 times as wide as its size. */
+.wordmark {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 18px;
-  color: var(--noc-white);
-}
-
-.socialRow a {
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  color: currentColor;
-  opacity: 1;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  white-space: nowrap;
+  margin: clamp(40px, 8vh, 88px) 0 clamp(8px, 2vh, 20px);
+  overflow: hidden;
+  font-size: calc(100cqw / 3.99);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: var(--noc-white);
+  user-select: none;
 }
 
-.socialRow a:hover {
-  opacity: 0.66;
-  transform: translateY(-2px);
+/* The letters glitch in (see useGlitchTitles); the pixel letters are scaled to suit. */
+.wordmark {
+  --glitch-scale: 1.1em;
 }
 
-.socialRow svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
+.wordmark[data-glitch='running'],
+.wordmark:hover {
+  overflow: visible;
 }
 
+/* ── Legal line ──────────────────────────────── */
 .bottom {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
-  font-size: 12px;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--noc-grey-2);
+  font-size: var(--fs-small);
   color: var(--noc-grey-4);
+}
+
+.legal {
+  display: flex;
+  gap: 10px;
+}
+
+.legal a {
+  color: var(--noc-grey-4);
+  transition: color 0.2s;
+}
+
+.legal a:hover {
+  color: var(--noc-white);
+}
+
+
+
+
+@media (max-width: 1024px) {
+  .top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  .closing {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 64px;
+  }
+
+  .top {
+    row-gap: 36px;
+  }
+
+  .colBrand {
+    grid-column: 1 / -1;
+  }
+
+  .subscribeForm {
+    max-width: 100%;
+  }
 }
 
 .overlay {
@@ -247,7 +386,7 @@
 
 .panelKicker {
   display: block;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--noc-accent);
   margin-bottom: 22px;
@@ -277,7 +416,7 @@
   display: inline-flex;
   width: fit-content;
   color: var(--noc-accent);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   padding-top: 16px;
   border-top: 1px solid var(--noc-grey-2);
@@ -300,55 +439,6 @@
     transform: translateY(0) scale(1);
   }
 }
-
-@media (max-width: 1024px) {
-  .footer {
-    padding-top: 48px;
-  }
-
-  .top {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 48px;
-    margin-bottom: 40px;
-    padding-bottom: 40px;
-  }
-}
-
-@media (max-width: 640px) {
-  .footer {
-    padding: 40px calc(var(--gutter) + var(--site-padding)) 28px;
-  }
-
-  .top {
-    grid-template-columns: 1fr;
-    row-gap: 36px;
-  }
-
-  .subscribeForm {
-    max-width: 100%;
-    flex-direction: column;
-  }
-
-  .bottom {
-    align-items: center;
-    flex-direction: column;
-    gap: 10px;
-  }
-}
-
-@keyframes ctaTextBreath {
-  0%,
-  100% {
-    text-shadow: 0 0 0 rgba(232, 97, 42, 0);
-  }
-
-  50% {
-    text-shadow:
-      0 0 6px rgba(232, 97, 42, 0.24),
-      0 0 12px rgba(232, 97, 42, 0.08);
-  }
-}
-
 /* ── Mobile footer overlay polish ─────────── */
 @media (max-width: 640px) {
   .overlay {
@@ -375,17 +465,16 @@
   }
 }
 
-/* ── Mobile shadow trim v2 ── */
-@media (max-width: 768px) {
-  .btnPrimary,
-  .cta,
-  .btn,
-  .btnConfirm,
-  .btnReopen,
-  .projectLink,
-  .projectLinkPill,
-  .slot,
-  .panelMail {
-    box-shadow: none;
+
+@keyframes ctaTextBreath {
+  0%,
+  100% {
+    text-shadow: 0 0 0 rgba(232, 97, 42, 0);
+  }
+
+  50% {
+    text-shadow:
+      0 0 6px rgba(232, 97, 42, 0.24),
+      0 0 12px rgba(232, 97, 42, 0.08);
   }
 }

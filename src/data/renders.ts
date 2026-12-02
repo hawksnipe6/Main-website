@@ -2,6 +2,8 @@ export type Render = { src: string; alt: string }
 
 // Renders self-hosted from the Behance 'renderfolio' project
 // (https://www.behance.net/gallery/235226069/renderfolio).
+// The gallery grid loads /renders/thumbs/<same name>. After adding or replacing a
+// render, run: node scripts/make-render-thumbs.mjs
 export const RENDERS: Render[] = [
   { src: '/renders/render-01.webp', alt: 'CGI product render study by Nocturnal — 01' },
   { src: '/renders/render-02.webp', alt: 'CGI product render study by Nocturnal — 02' },

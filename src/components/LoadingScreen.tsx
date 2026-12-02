@@ -14,8 +14,8 @@ const prefersReducedMotion = () =>
 const getMarkSrc = () =>
   (typeof document !== 'undefined' &&
   document.documentElement.getAttribute('data-theme') === 'light')
-    ? '/N-dark.png'
-    : '/N-light.png'
+    ? '/N-dark.webp'
+    : '/N-light.webp'
 
 export function LoadingScreen({ onComplete }: { onComplete: () => void }) {
   const [progress, setProgress] = useState(0)

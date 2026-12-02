@@ -1,11 +1,12 @@
 import { WORK_SAMPLES } from '../data/workSamples.ts'
 import { FAQS } from '../data/faqs.ts'
+import { BLOG_POSTS } from '../data/blogPosts.ts'
 
 export const SITE_URL = 'https://getnctrnl.com'
 export const LOGO_URL = `${SITE_URL}/logo%20512.png`
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og/default.png`
 
-export type StaticPageKey = 'home' | 'work' | 'renders' | 'contact' | 'privacy' | 'terms' | 'thankYou' | 'notFound'
+export type StaticPageKey = 'home' | 'work' | 'blog' | 'renders' | 'contact' | 'privacy' | 'terms' | 'thankYou' | 'notFound'
 
 export type RouteMeta = {
   title: string
@@ -25,9 +26,9 @@ const ROBOTS_NOINDEX = 'noindex,follow'
 
 export const PAGE_META: Record<StaticPageKey, RouteMeta> = {
   home: {
-    title: 'Nocturnal Design Studio | Industrial, UI/UX & Brand Design, Mumbai',
+    title: 'Nocturnal | Industrial, UI/UX & Brand Design, Mumbai',
     description:
-      'Nocturnal is a multidisciplinary design studio in Mumbai, also known as nctrnl. Industrial design from sterling silver instruments to consumer hardware, UI/UX systems, brand and graphic design, motion, and CGI.',
+      'Nocturnal (nctrnl) is a design studio in Mumbai for industrial design, websites, UI/UX and brand, from sterling silver instruments to e-commerce stores.',
     canonical: SITE_URL,
     image: DEFAULT_OG_IMAGE,
     imageAlt: 'Nocturnal — multidisciplinary design studio, Mumbai',
@@ -36,7 +37,7 @@ export const PAGE_META: Record<StaticPageKey, RouteMeta> = {
     sitemapPath: '/',
   },
   work: {
-    title: 'Work — Nocturnal Industrial Design, UI/UX & CGI Portfolio',
+    title: 'Work: Industrial, Website & UI/UX Design | Nocturnal',
     description:
       'Selected Nocturnal projects across industrial design, medical product design, mobility UI/UX, EV charging systems, brand visuals, CGI, packaging, and product visualization.',
     canonical: `${SITE_URL}/work`,
@@ -45,6 +46,17 @@ export const PAGE_META: Record<StaticPageKey, RouteMeta> = {
     ogType: 'website',
     outPath: 'dist/work/index.html',
     sitemapPath: '/work',
+  },
+  blog: {
+    title: 'Journal: Notes on Website & Product Design | Nocturnal',
+    description:
+      'Practical writing from Nocturnal on website design, product builders, made-to-order commerce, heuristic evaluations and phygital product design.',
+    canonical: `${SITE_URL}/blog`,
+    image: DEFAULT_OG_IMAGE,
+    imageAlt: 'The Nocturnal journal',
+    ogType: 'website',
+    outPath: 'dist/blog/index.html',
+    sitemapPath: '/blog',
   },
   renders: {
     title: 'Render Gallery — Nocturnal CGI and Product Visualization',
@@ -58,9 +70,9 @@ export const PAGE_META: Record<StaticPageKey, RouteMeta> = {
     sitemapPath: '/renders',
   },
   contact: {
-    title: 'Start a Project | Nocturnal Design Studio',
+    title: 'Contact & Book a Strategy Call | Nocturnal',
     description:
-      'Book a strategy call with Nocturnal. Thirty minutes, no pitch decks. We identify the design friction in your brand and product and tell you exactly what to fix first.',
+      'Book a free 30-minute strategy call or send a short brief. Nocturnal, a Mumbai design studio for products, websites and brands, replies within two working days.',
     canonical: `${SITE_URL}/contact`,
     image: DEFAULT_OG_IMAGE,
     imageAlt: 'Nocturnal — start a design project',
@@ -80,7 +92,7 @@ export const PAGE_META: Record<StaticPageKey, RouteMeta> = {
   },
   terms: {
     title: 'Terms of Service | Nocturnal',
-    description: 'The terms that govern your use of the Nocturnal website.',
+    description: 'The terms that govern your use of the Nocturnal website, getnctrnl.com, including the limits of our liability.',
     canonical: `${SITE_URL}/terms`,
     image: DEFAULT_OG_IMAGE,
     imageAlt: 'Nocturnal — terms of service',
@@ -115,6 +127,8 @@ export const PRERENDER_ROUTES: { path: string; page: StaticPageKey; slug?: strin
   { path: '/', page: 'home' },
   { path: '/work', page: 'work' },
   ...WORK_SAMPLES.map((w) => ({ path: `/work/${w.slug}`, page: 'work' as const, slug: w.slug })),
+  { path: '/blog', page: 'blog' },
+  ...BLOG_POSTS.map((p) => ({ path: `/blog/${p.slug}`, page: 'blog' as const, slug: p.slug })),
   { path: '/renders', page: 'renders' },
   { path: '/contact', page: 'contact' },
   { path: '/privacy', page: 'privacy' },
@@ -126,7 +140,7 @@ export function workMeta(slug: string): RouteMeta | undefined {
   const work = WORK_SAMPLES.find((w) => w.slug === slug)
   if (!work) return undefined
   return {
-    title: `${work.title} | Nocturnal Work`,
+    title: `${work.seoTitle ?? work.title} | Nocturnal`,
     description: work.description,
     canonical: `${SITE_URL}/work/${slug}`,
     image: `${SITE_URL}${work.image}`,
@@ -137,7 +151,91 @@ export function workMeta(slug: string): RouteMeta | undefined {
   }
 }
 
+export function blogMeta(slug: string): RouteMeta | undefined {
+  const post = BLOG_POSTS.find((p) => p.slug === slug)
+  if (!post) return undefined
+  return {
+    title: `${post.title} | Nocturnal Journal`,
+    description: post.description,
+    canonical: `${SITE_URL}/blog/${slug}`,
+    image: `${SITE_URL}/og/blog/${slug}.png`,
+    imageAlt: post.title,
+    ogType: 'article',
+    outPath: `dist/blog/${slug}/index.html`,
+    sitemapPath: `/blog/${slug}`,
+  }
+}
+
+/** BlogPosting structured data for one post. */
+export function blogPostSchema(slug: string) {
+  const post = BLOG_POSTS.find((p) => p.slug === slug)
+  if (!post) return undefined
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    url: `${SITE_URL}/blog/${slug}`,
+    mainEntityOfPage: `${SITE_URL}/blog/${slug}`,
+    dateModified: post.updated ?? post.date,
+    inLanguage: 'en',
+    image: `${SITE_URL}/og/blog/${slug}.png`,
+    articleSection: post.category,
+    author: { '@id': `${SITE_URL}/#organization` },
+    publisher: { '@id': `${SITE_URL}/#organization` },
+    isPartOf: { '@id': `${SITE_URL}/blog#blog` },
+  }
+}
+
+/** The journal as a Blog with its posts. */
+export function blogIndexSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    '@id': `${SITE_URL}/blog#blog`,
+    name: 'Nocturnal Journal',
+    url: `${SITE_URL}/blog`,
+    description: PAGE_META.blog.description,
+    inLanguage: 'en',
+    publisher: { '@id': `${SITE_URL}/#organization` },
+    blogPost: BLOG_POSTS.map((p) => ({
+      '@type': 'BlogPosting',
+      headline: p.title,
+      url: `${SITE_URL}/blog/${p.slug}`,
+      datePublished: p.date,
+    })),
+  }
+}
+
+/** /contact: how to reach the studio. */
+export function contactPageSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: PAGE_META.contact.title,
+    url: `${SITE_URL}/contact`,
+    description: PAGE_META.contact.description,
+    about: { '@id': `${SITE_URL}/#organization` },
+    potentialAction: {
+      '@type': 'ReserveAction',
+      name: 'Book a 30-minute strategy call',
+      target: 'https://cal.com/nocturnal-ho0mx3/30min',
+    },
+  }
+}
+
+/** Sitemap entries; lastmod only where a real date exists (journal posts). */
+export function sitemapEntries(): { loc: string; lastmod?: string }[] {
+  const dated = new Map(BLOG_POSTS.map((p) => [`${SITE_URL}/blog/${p.slug}`, p.updated ?? p.date]))
+  return sitemapUrls().map((loc) => ({ loc, lastmod: dated.get(loc) }))
+}
+
 export function getRouteMeta(page: StaticPageKey, slug?: string): RouteMeta {
+  if (page === 'blog' && slug) {
+    const meta = blogMeta(slug)
+    if (meta) return meta
+  }
   if (page === 'work' && slug) {
     const meta = workMeta(slug)
     if (meta) return meta
@@ -151,8 +249,9 @@ export function sitemapUrls(): string[] {
     .filter((meta) => !meta.robots?.includes('noindex') && meta.sitemapPath)
     .map((meta) => `${SITE_URL}${meta.sitemapPath}`)
   const workUrls = WORK_SAMPLES.map((w) => `${SITE_URL}/work/${w.slug}`)
+  const blogUrls = BLOG_POSTS.map((p) => `${SITE_URL}/blog/${p.slug}`)
   const conceptUrls = CONCEPT_PAGES.map((c) => `${SITE_URL}${c.path}`)
-  return [...staticUrls, ...workUrls, ...conceptUrls]
+  return [...staticUrls, ...workUrls, ...blogUrls, ...conceptUrls]
 }
 
 // ── Standalone static concept prototypes under public/, each its own page ──

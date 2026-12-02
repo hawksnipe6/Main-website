@@ -2,11 +2,12 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
+  /* A small square: half the size it was (16px before). */
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
   background: var(--noc-cursor);
-  border: 1.5px solid var(--noc-cursor-border);
+  border: 1px solid var(--noc-cursor-border);
   pointer-events: none;
   z-index: 9999;
   display: flex;
@@ -14,7 +15,6 @@
   justify-content: center;
   transition: width 0.2s cubic-bezier(0.16,1,0.3,1),
               height 0.2s cubic-bezier(0.16,1,0.3,1),
-              border-radius 0.2s cubic-bezier(0.16,1,0.3,1),
               border-color 0.2s,
               background 0.2s,
               opacity 0.2s;
@@ -23,8 +23,49 @@
 }
 
 .hover {
-  width: 34px;
-  height: 34px;
+  width: 15px;
+  height: 15px;
   background: transparent;
-  border: 1.5px solid var(--noc-cursor-border);
+  border: 1px solid var(--noc-cursor-border);
+}
+
+/* A word beside the square, in the pixel face, on a chip of the opposite colour. */
+.label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 12px);
+  padding: 3px 10px 4px;
+  font-family: 'Jacquarda Bastarda 9', var(--noc-font);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--noc-black);
+  background: var(--noc-white);
+  opacity: 0;
+  transform: translate(-8px, -50%) scale(0.9);
+  transform-origin: left center;
+  transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.labelled .label {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.hover.light {
+  border-color: #fff;
+}
+
+/* Website case studies wear the client's colours, light or dark whatever the
+   theme, so there the cursor inverts what is under it. */
+:global(html[data-case-study]) .cursor {
+  background: #fff;
+  border-color: #fff;
+  mix-blend-mode: difference;
+}
+
+:global(html[data-case-study]) .cursor.hover {
+  background: transparent;
 }

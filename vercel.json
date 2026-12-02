@@ -11,6 +11,8 @@
   "rewrites": [
     { "source": "/work", "destination": "/work/index.html" },
     { "source": "/work/:slug", "destination": "/work/:slug/index.html" },
+    { "source": "/blog", "destination": "/blog/index.html" },
+    { "source": "/blog/:slug", "destination": "/blog/:slug/index.html" },
     { "source": "/renders", "destination": "/renders/index.html" },
     { "source": "/contact", "destination": "/contact/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },

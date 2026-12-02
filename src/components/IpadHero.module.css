@@ -1,0 +1,221 @@
+/* The track is taller than the window; the extra length scrolls the website. */
+.track {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  height: calc(100svh - 72px + 220svh);
+}
+
+.pin {
+  position: sticky;
+  top: 72px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: calc(100vh - 72px);
+  height: calc(100svh - 72px);
+  min-height: 420px;
+  padding: 64px calc(var(--gutter) + var(--site-padding)) 20px;
+  /* Sideways only, so the iPad's shadow is never cut off. */
+  overflow-x: clip;
+}
+
+/* Whatever room is left, the iPad fits inside it, whole. */
+.stage {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+  perspective: 1800px;
+}
+
+/* An 11-inch iPad, landscape: 1.43 wide for every 1 high, bezel included. */
+.ipad {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100cqw, 143cqh, 1180px);
+  aspect-ratio: 1.43;
+  padding: 2.1%;
+  border-radius: 4.6% / 6.6%;
+  background: #0d0d0f;
+  box-shadow:
+    0 0 0 1.5px #3a3a3f,
+    0 0 0 4px #c9c9ce,
+    0 50px 90px -40px rgba(0, 0, 0, 0.55),
+    0 24px 40px -30px rgba(0, 0, 0, 0.4);
+  container-type: inline-size;
+  opacity: 0;
+  transform: translateY(70px) rotateX(16deg) scale(0.94);
+  transform-origin: 50% 100%;
+  transition: opacity 0.6s ease, transform 1.15s var(--ease);
+}
+
+.track:not([data-phase='off']) .ipad {
+  opacity: 1;
+  transform: none;
+}
+
+.camera {
+  position: absolute;
+  top: 50%;
+  left: 0.85%;
+  width: 0.55%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #23232a;
+  translate: 0 -50%;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2.3% / 3.3%;
+  background: #fff;
+}
+
+/* ── Browser bar (see BrowserBar) ──────────── */
+.caret {
+  display: inline-block;
+  width: 0.14cqw;
+  height: 1.7cqw;
+  margin-left: 0.15cqw;
+  background: #0a84ff;
+  opacity: 0;
+}
+
+.track[data-phase='typing'] .caret {
+  opacity: 1;
+  animation: blink 0.9s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* Safari's blue loading line. */
+.loader {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 0.3cqw;
+  background: #0a84ff;
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+}
+
+.track[data-phase='loading'] .loader {
+  opacity: 1;
+  transform: scaleX(0.92);
+  transition: transform 0.9s cubic-bezier(0.1, 0.7, 0.2, 1);
+}
+
+.track[data-phase='ready'] .loader {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 0.15s linear, opacity 0.3s ease 0.15s;
+}
+
+/* ── The page ────────────────────────────────── */
+.view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+.view img {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  translate: 0 2.5cqw;
+  transition: opacity 0.7s ease, translate 1s var(--ease);
+  will-change: transform;
+}
+
+.track[data-phase='ready'] .view img {
+  opacity: 1;
+  translate: none;
+}
+
+/* ── Around it ───────────────────────────────── */
+.tools {
+  position: absolute;
+  top: 16px;
+  left: calc(var(--gutter) + var(--site-padding));
+  z-index: 2;
+}
+
+.progress {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.3s;
+}
+
+.track[data-phase='ready'] .progress {
+  opacity: 1;
+}
+
+.line {
+  position: relative;
+  width: min(160px, 30vw);
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.line span {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media (max-width: 768px) {
+  .track {
+    height: calc(100svh - 72px + 160svh);
+  }
+
+  /* Room at the foot for the floating "Start a Project" button. */
+  .pin {
+    padding: 60px 16px 86px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: auto;
+  }
+
+  .pin {
+    position: relative;
+    top: 0;
+  }
+
+  .ipad,
+  .view img {
+    transition: none;
+  }
+
+  .view {
+    overflow-y: auto;
+  }
+
+  .progress {
+    display: none;
+  }
+}

@@ -1,0 +1,1621 @@
+/* The page wears the client's colours (variables set on .study); the type stays
+   the studio's. Sizes answer to both the width and the height of the window, so
+   each scene fits on one screen. Nothing is set smaller than 14px. */
+.study {
+  /* Backgrounds run edge to edge; text stays in the site's 1440px column. */
+  --edge: max(calc(var(--gutter) + var(--site-padding)), calc((100vw - var(--max-width)) / 2 + var(--gutter) + var(--site-padding)));
+  --screen: calc(100svh - 72px);
+  --t-title: clamp(30px, min(3.8vw, 6.2svh), 58px);
+  --t-question: clamp(28px, min(2.9vw, 5svh), 44px);
+  --t-statement: clamp(27px, min(3.4vw, 5.8svh), 54px);
+  --t-body: clamp(16px, min(1.18vw, 2.1svh), 18px);
+  --t-small: 14px;
+  --line: color-mix(in srgb, var(--ink) 18%, transparent);
+  padding-top: 72px;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.study p {
+  text-align: left;
+}
+
+/* The site pads and caps every <section>; here the colour bands run edge to edge
+   and each part pads its own content (:where keeps this easy to override). */
+.study :where(section) {
+  max-width: none;
+  padding: 0;
+}
+
+.title {
+  font-size: var(--t-title);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* Small numbered label at the head of each section. */
+.study .label {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 18px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.label span {
+  font-family: 'Jacquarda Bastarda 9', var(--noc-font);
+  font-size: 1.3em;
+  line-height: 1;
+  opacity: 0.5;
+}
+
+/* ── Hero title ──────────────────────────────── */
+.heroHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  padding: clamp(48px, 10svh, 112px) var(--edge) clamp(24px, 5svh, 56px);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Each word clips its letters, which rise into place one after another. */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  /* Room on every side for the letters' real outlines (tight line height, negative
+     tracking), cancelled by the margins so the title sits where it always did. */
+  padding: 0.16em 0.1em 0.18em;
+  margin: -0.16em -0.1em -0.18em;
+  white-space: pre;
+}
+
+.word > span {
+  display: inline-block;
+}
+
+.study[data-motion] .heroHead .word > span {
+  transform: translateY(108%);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 28ms);
+}
+
+.study[data-motion] .heroHead[data-in] .word > span {
+  transform: none;
+}
+
+.study[data-motion] .heroAside {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.7s ease 0.35s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+}
+
+.study[data-motion] .heroHead[data-in] .heroAside {
+  opacity: 1;
+  transform: none;
+}
+
+/* Sized from the length of the name, so short and long names both sit on one line. */
+.client {
+  font-size: min(calc((100vw - 2 * var(--edge)) / (var(--letters) * 0.72)), 15svh, 168px);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.058em;
+  white-space: nowrap;
+}
+
+.heroAside {
+  max-width: 360px;
+}
+
+.study .heroAside p {
+  font-size: clamp(17px, min(1.45vw, 2.5svh), 21px);
+  font-weight: 600;
+  line-height: 1.34;
+  text-wrap: balance;
+}
+
+.heroAside span {
+  display: block;
+  margin-top: 8px;
+  font-family: 'Jacquarda Bastarda 9', var(--noc-font);
+  font-size: 17px;
+  opacity: 0.72;
+}
+
+.back {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--noc-font);
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.back:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.draft {
+  margin: 28px var(--edge) 0;
+  padding: 14px 18px;
+  border: 1.5px dashed var(--noc-accent);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* ── Opening ─────────────────────────────────── */
+.intro {
+  height: calc(var(--screen) + 80svh);
+}
+
+.introScene {
+  position: sticky;
+  top: 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  align-items: center;
+  gap: 24px clamp(24px, 4vw, 64px);
+  box-sizing: border-box;
+  height: var(--screen);
+  padding: 24px var(--edge);
+}
+
+.introScene > .label {
+  align-self: start;
+  margin-top: clamp(24px, 12svh, 120px);
+}
+
+.introBody {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 8svh, 84px);
+}
+
+.study .statement {
+  max-width: 22em;
+  font-size: var(--t-statement);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.028em;
+}
+
+.introFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
+}
+
+.facts {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 18px 24px;
+}
+
+.facts div {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  font-size: var(--t-small);
+  opacity: 0.64;
+}
+
+.facts dd {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.visit {
+  padding-bottom: 4px;
+  border-bottom: 2px solid currentColor;
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 700;
+}
+
+.visit span {
+  display: inline-block;
+  transition: transform 0.25s;
+}
+
+.visit:hover span,
+.visit:focus-visible span {
+  transform: translate(3px, -3px);
+}
+
+/* ── The buying journey ──────────────────────── */
+.journey {
+  color: var(--ink);
+  background: var(--soft);
+}
+
+.journeyPin {
+  box-sizing: border-box;
+  padding: 32px var(--edge) 56px;
+}
+
+.journeyHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+}
+
+.journeyHead {
+  align-items: flex-end;
+}
+
+.journeyName .label {
+  margin-bottom: 6px;
+}
+
+.journeyHead h2 {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.steps {
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 28px clamp(32px, 4vw, 72px);
+  padding: 56px 0 24px;
+  border-top: 1px solid var(--line);
+}
+
+.step:first-child {
+  margin-top: 24px;
+}
+
+.copy {
+  align-self: center;
+}
+
+.study .stage {
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.copy h3 {
+  font-size: var(--t-question);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.study .copy h3 + p {
+  margin-top: 2.2svh;
+}
+
+.copy p {
+  font-size: var(--t-body);
+  line-height: 1.58;
+}
+
+.study .shopper {
+  margin-top: 2.2svh;
+  padding-left: 16px;
+  border-left: 3px solid var(--ink);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.study .trade {
+  margin-top: 2.4svh;
+  padding-top: 2svh;
+  border-top: 1px solid var(--line);
+}
+
+.trade strong {
+  font-weight: 700;
+}
+
+.visual {
+  position: relative;
+  min-width: 0;
+}
+
+.frame {
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 36px 60px -36px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  background: #e9e9e9;
+}
+
+.bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c2c2c2;
+}
+
+.bar span {
+  margin: 0 auto;
+  padding: 1px 30px;
+  border-radius: 5px;
+  font-size: var(--t-small);
+  color: #4a4a4a;
+  background: #fff;
+  translate: -22px 0;
+}
+
+.page {
+  position: relative;
+}
+
+.page img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The part being talked about; everything else falls back a little. */
+.spot {
+  position: absolute;
+  border: 2px solid #e8612a;
+  border-radius: 4px;
+  box-shadow: 0 0 0 9999px rgba(12, 10, 8, 0);
+  transition: box-shadow 0.6s ease, opacity 0.4s;
+}
+
+.loupe {
+  margin: 16px 0 0;
+  max-width: min(520px, 100%);
+}
+
+.loupe > div {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 28px 48px -24px rgba(0, 0, 0, 0.55);
+}
+
+.loupe img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+
+.loupe figcaption {
+  padding-top: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Held still: one moment at a time, each filling the same screen. */
+.journey[data-pinned] {
+  height: calc(var(--screen) + var(--moments) * 85svh);
+}
+
+.journey[data-pinned] .journeyPin {
+  position: sticky;
+  top: 72px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 20px;
+  height: var(--screen);
+  padding-top: 20px;
+  padding-bottom: 28px;
+}
+
+.tabs {
+  display: flex;
+  gap: clamp(14px, 2vw, 32px);
+}
+
+.tabs button {
+  position: relative;
+  padding: 8px 0 11px;
+  border: 0;
+  background: none;
+  font-family: var(--noc-font);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  opacity: 0.55;
+  transition: opacity 0.25s;
+}
+
+.tabs button:hover,
+.tabs button[aria-current] {
+  opacity: 1;
+}
+
+.tabs button::before,
+.tabs button::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--line);
+}
+
+.tabs button::after {
+  background: var(--ink);
+  transform: scaleX(var(--fill, 0));
+  transform-origin: left;
+}
+
+.journey[data-pinned] .steps {
+  display: grid;
+  grid-template: 'moment' minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+}
+
+.journey[data-pinned] .step {
+  grid-area: moment;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  margin: 0;
+  padding: 20px 0 0;
+  pointer-events: none;
+}
+
+.journey[data-pinned] .step[data-state='active'] {
+  pointer-events: auto;
+}
+
+.journey[data-pinned] .stage {
+  display: none;
+}
+
+/* The words change in place, line after line. */
+.journey[data-pinned] .copy > * {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.22s ease, transform 0.35s ease;
+}
+
+.journey[data-pinned] .step[data-state='active'] .copy > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s ease 0.2s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+}
+
+.journey[data-pinned] .step[data-state='active'] .copy > :nth-child(3) { transition-delay: 0.27s; }
+.journey[data-pinned] .step[data-state='active'] .copy > :nth-child(4) { transition-delay: 0.34s; }
+.journey[data-pinned] .step[data-state='active'] .copy > :nth-child(5) { transition-delay: 0.41s; }
+
+.journey[data-pinned] .visual {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  container-type: size;
+}
+
+/* As wide as the space allows without growing taller than it. */
+.journey[data-pinned] .frame {
+  width: min(100cqw, calc((100cqh - 34px) * 1.6));
+}
+
+/* Each new screen slides up over the last one. */
+.journey[data-pinned] .frame {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.75s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.journey[data-pinned] .step[data-state='active'] .frame,
+.journey[data-pinned] .step[data-state='past'] .frame {
+  clip-path: inset(0 0 0 0);
+}
+
+.journey[data-pinned] .spot {
+  opacity: 0;
+}
+
+.journey[data-pinned] .step[data-zoomed] .spot {
+  box-shadow: 0 0 0 9999px rgba(12, 10, 8, 0.34);
+  opacity: 1;
+}
+
+.journey[data-pinned] .page {
+  overflow: hidden;
+}
+
+/* The enlarged detail sits over a lower corner, on the other side from the spot. */
+.journey[data-pinned] .loupe {
+  position: absolute;
+  bottom: 0;
+  width: min(520px, 54cqw, calc(46cqh * var(--crop)));
+  max-width: none;
+  margin: 0;
+  padding: 8px 8px 10px;
+  border-radius: 12px;
+  color: var(--on-deep);
+  background: var(--deep);
+  box-shadow: 0 32px 60px -22px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transform: translateY(40px) scale(0.94);
+  transition: opacity 0.25s ease, transform 0.35s ease;
+}
+
+.journey[data-pinned] .loupe[data-side='left'] {
+  left: 0;
+}
+
+.journey[data-pinned] .loupe[data-side='right'] {
+  right: 0;
+}
+
+.journey[data-pinned] .loupe > div {
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.journey[data-pinned] .loupe figcaption {
+  padding: 10px 4px 0;
+}
+
+.journey[data-pinned] .step[data-zoomed] .loupe {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.4s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Photographs ─────────────────────────────── */
+.reel {
+  position: relative;
+  padding: 72px 0;
+}
+
+.reel[data-pinned] {
+  padding: 0;
+}
+
+.reel[data-pinned] .reelPin {
+  position: sticky;
+  top: 72px;
+  display: flex;
+  align-items: center;
+  height: var(--screen);
+  overflow: hidden;
+}
+
+.reelTrack {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 var(--edge);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--edge);
+  scrollbar-width: none;
+}
+
+.reel[data-pinned] .reelTrack {
+  width: max-content;
+  overflow: visible;
+  scroll-snap-type: none;
+  will-change: transform;
+}
+
+.reelIntro {
+  flex: 0 0 min(420px, 80vw);
+  padding-right: 24px;
+  scroll-snap-align: start;
+}
+
+.study .reelIntro p {
+  margin-top: 20px;
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+.reel figure {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.reel img {
+  display: block;
+  width: auto;
+  height: min(58svh, 640px);
+  max-width: 84vw;
+  object-fit: cover;
+}
+
+.reel figcaption {
+  padding-top: 12px;
+  font-family: 'Jacquarda Bastarda 9', var(--noc-font);
+  font-size: 19px;
+  font-weight: 400;
+}
+
+/* ── Phones ──────────────────────────────────── */
+.pocket {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  align-items: center;
+  gap: 32px clamp(24px, 4vw, 64px);
+  box-sizing: border-box;
+  min-height: var(--screen);
+  padding: 48px var(--edge);
+  overflow: hidden;
+  color: var(--on-deep);
+  background: var(--deep);
+}
+
+.study .pocketText p {
+  max-width: 40ch;
+  margin-top: 20px;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.55;
+}
+
+.phones {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 32px);
+  min-width: 0;
+}
+
+.phone {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 7px;
+  border-radius: 34px;
+  background: #0b0b0d;
+  box-shadow: 0 40px 60px -30px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.phone img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(calc(var(--screen) - 168px), 680px);
+  border-radius: 28px;
+}
+
+/* ── Shared section head: label + title left, intro right ── */
+.sectionHead {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: 20px clamp(24px, 5vw, 80px);
+  margin-bottom: clamp(32px, 6svh, 64px);
+}
+
+.study .sectionHead p {
+  max-width: 46ch;
+  font-size: var(--t-body);
+  line-height: 1.6;
+  opacity: 0.82;
+}
+
+.study [data-reveal][style*='--i'] {
+  transition-delay: calc(var(--i) * 70ms);
+}
+
+/* The drawings sit on the client's light paper, so they keep their light-theme
+   colours whatever the site theme, with the ink in the page's ink. */
+.study .moves svg {
+  --il-ink: var(--ink);
+  --il-paper: #f4ede1;
+}
+
+/* ── Process: five moves ─────────────────────── */
+.process {
+  padding: clamp(64px, 12svh, 128px) var(--edge);
+  border-top: 1px solid var(--line);
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+  list-style: none;
+}
+
+.moves li {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.moves svg {
+  max-width: 220px;
+  margin: 0 auto 6px;
+}
+
+.moves h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: clamp(19px, 1.5vw, 23px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.moves h3 span {
+  font-family: 'Jacquarda Bastarda 9', var(--noc-font);
+  font-size: 0.8em;
+  font-weight: 400;
+  opacity: 0.5;
+}
+
+.study .moves p {
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 0.82;
+}
+
+/* ── Features ────────────────────────────────── */
+.features {
+  padding: clamp(64px, 12svh, 128px) var(--edge);
+  background: var(--soft);
+}
+
+.featureDesk {
+  display: grid;
+  grid-template-columns: minmax(180px, 3fr) minmax(0, 9fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+
+.featureList {
+  position: sticky;
+  top: 104px;
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.featureList button {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.25s ease, padding 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.featureList button span {
+  font-family: 'Jacquarda Bastarda 9', var(--noc-font);
+  font-size: 18px;
+}
+
+.featureList button:hover,
+.featureList button[aria-selected='true'] {
+  opacity: 1;
+}
+
+.featureList button[aria-selected='true'] {
+  padding-left: 10px;
+  font-weight: 600;
+}
+
+.featureStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+/* Screens stack in one cell and cross-fade. Height follows the window so the
+   screen and its words fit together. */
+.featureScreens {
+  display: grid;
+  width: min(100%, calc((100svh - 330px) * 1.6));
+}
+
+.featureScreens > div {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.featureScreens > div[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+.featureCopy {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 8px 32px;
+  animation: featureIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.featureCopy h3 {
+  grid-column: 1 / -1;
+  font-size: clamp(22px, 1.9vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.study .featureCopy p {
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+.study .detail {
+  padding-left: 14px;
+  border-left: 2px solid var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.detail strong {
+  font-weight: 600;
+}
+
+@keyframes featureIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.featurePhone {
+  display: none;
+  list-style: none;
+}
+
+/* ── Trust ───────────────────────────────────── */
+.trust {
+  padding: clamp(64px, 12svh, 128px) var(--edge);
+  color: var(--on-deep);
+  background: var(--deep);
+}
+
+.trust .label span {
+  opacity: 0.6;
+}
+
+.proofs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  list-style: none;
+  border-top: 1px solid color-mix(in srgb, var(--on-deep) 22%, transparent);
+}
+
+.proofs li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 28px clamp(16px, 2vw, 32px) 32px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--on-deep) 22%, transparent);
+}
+
+.proofs li:not(:nth-child(3n + 1)) {
+  padding-left: clamp(16px, 2vw, 32px);
+  border-left: 1px solid color-mix(in srgb, var(--on-deep) 22%, transparent);
+}
+
+.where {
+  font-family: 'Jacquarda Bastarda 9', var(--noc-font);
+  font-size: 17px;
+  opacity: 0.6;
+}
+
+.proofs h3 {
+  font-size: clamp(20px, 1.7vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.study .proofs p {
+  max-width: 36ch;
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 0.78;
+}
+
+/* ── Heuristic evaluation ────────────────────── */
+.heuristics {
+  padding: clamp(64px, 12svh, 128px) var(--edge);
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.score strong {
+  font-size: clamp(40px, 4vw, 60px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.score small {
+  font-size: 0.45em;
+  font-weight: 400;
+  opacity: 0.55;
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  flex: 1;
+  max-width: 260px;
+}
+
+.meter i {
+  height: 12px;
+  background: var(--ink);
+}
+
+.meter i[data-status='grow'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.rubric {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 4vw, 64px);
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.rubric li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rubricN {
+  font-family: 'Jacquarda Bastarda 9', var(--noc-font);
+  font-size: 18px;
+  opacity: 0.5;
+}
+
+.rubric h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.study .rubric p {
+  grid-column: 2 / 3;
+  grid-row: 2;
+  font-size: 15px;
+  line-height: 1.55;
+  opacity: 0.8;
+}
+
+.chip {
+  grid-column: 3;
+  grid-row: 1;
+  padding: 3px 10px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.rubric li[data-status='strong'] .chip {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.study .method {
+  margin-top: 20px;
+  font-size: var(--t-small);
+  opacity: 0.6;
+}
+
+/* ── What changes from here ──────────────────── */
+.nextSteps {
+  padding: clamp(64px, 12svh, 128px) var(--edge);
+  background: var(--soft);
+}
+
+.plan {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 24px);
+  list-style: none;
+}
+
+.plan li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.plan span {
+  font-family: 'Jacquarda Bastarda 9', var(--noc-font);
+  font-size: 22px;
+  opacity: 0.5;
+}
+
+.plan h3 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.study .plan p {
+  font-size: 15px;
+  line-height: 1.55;
+  opacity: 0.8;
+}
+
+@media (max-width: 1200px) {
+  .moves {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 40px;
+  }
+
+  .plan {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── Colour ──────────────────────────────────── */
+.look {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: clamp(56px, 10svh, 104px) 0 28px;
+}
+
+.lookHead {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: 16px 48px;
+  padding: 0 var(--edge) 28px;
+}
+
+.study .lookHead p {
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+/* Bands of colour; the open one is wider. */
+.bands {
+  display: flex;
+  height: clamp(150px, 24svh, 220px);
+  margin: 0 var(--edge);
+  list-style: none;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.bands li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 18px clamp(12px, 1.6vw, 24px);
+  box-shadow: inset 1px 0 0 var(--line);
+  transition: flex-grow 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bands li[data-open] {
+  flex-grow: 2.4;
+}
+
+.bands h3 {
+  font-size: clamp(18px, min(1.8vw, 3.4svh), 26px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.study .bands p {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.hex {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
+.study .typeNote {
+  padding: 24px var(--edge) 0;
+  font-size: clamp(17px, 1.5vw, 22px);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ── Numbers ─────────────────────────────────── */
+.numbers {
+  padding: clamp(40px, 8svh, 88px) var(--edge);
+}
+
+.numbers ul {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 24px;
+  list-style: none;
+}
+
+.numbers li {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 2px solid var(--ink);
+}
+
+.numbers strong {
+  font-size: clamp(48px, min(6.4vw, 11svh), 104px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+}
+
+.numbers li > span {
+  max-width: 22ch;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* The count-up: the final figure holds the space; the live one is drawn over it. */
+.count {
+  position: relative;
+  display: inline-block;
+}
+
+.countSizer {
+  visibility: hidden;
+}
+
+.countLive {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+}
+
+.countPixel {
+  font-family: 'Jacquarda Bastarda 9', var(--noc-font);
+  font-size: 1.15em;
+  line-height: 0.8;
+}
+
+/* ── Closing ─────────────────────────────────── */
+.closing {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(36px, 7svh, 80px);
+  box-sizing: border-box;
+  min-height: var(--screen);
+  padding: 48px var(--edge);
+}
+
+.study .proof {
+  max-width: 24em;
+  font-size: clamp(26px, min(3.1vw, 5.2svh), 48px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+
+.proof strong {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -0.16em 0 color-mix(in srgb, var(--brand) 45%, transparent);
+}
+
+.verdict {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px clamp(32px, 6vw, 96px);
+}
+
+.verdict > div {
+  padding-top: 18px;
+  border-top: 2px solid var(--ink);
+}
+
+.verdict h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.study .verdict p {
+  max-width: 48ch;
+  margin-top: 10px;
+  font-size: clamp(17px, min(1.45vw, 2.5svh), 21px);
+  line-height: 1.55;
+}
+
+.study .legal {
+  font-size: var(--t-small);
+  opacity: 0.68;
+}
+
+/* ── Next ────────────────────────────────────── */
+/* The next study, in its own colours: words on the left, its home page on an
+   iPad on the right, both whole and inside the page margins. */
+.next {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: 32px clamp(32px, 5vw, 80px);
+  box-sizing: border-box;
+  min-height: min(var(--screen), 760px);
+  padding: clamp(48px, 9svh, 96px) var(--edge);
+  color: var(--next-ink);
+  background: var(--next-paper);
+  text-decoration: none;
+}
+
+.nextText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.nextLabel {
+  font-size: 15px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.nextText strong {
+  font-size: clamp(44px, min(6vw, 11svh), 96px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.nextLine {
+  max-width: 28ch;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.45;
+}
+
+.nextGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--next-paper);
+  background: var(--next-ink);
+  transition: gap 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.next:hover .nextGo,
+.next:focus-visible .nextGo {
+  gap: 20px;
+}
+
+/* Sized from the window's height too, so the whole iPad always fits. */
+.nextScreen {
+  display: block;
+  justify-self: end;
+  width: min(100%, calc((min(var(--screen), 760px) - 2 * clamp(48px, 9svh, 96px)) * 1.43));
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.next:hover .nextScreen {
+  transform: translateY(-6px) rotate(-0.6deg);
+}
+
+/* ── Reveals ─────────────────────────────────── */
+.study[data-motion] [data-reveal] {
+  transition: opacity 0.8s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.study[data-motion] [data-reveal]:not([data-in]):not([data-reveal='title']) {
+  opacity: 0;
+  transform: translateY(36px);
+}
+
+/* ── Tablet and phone ────────────────────────── */
+@media (max-width: 900px) {
+  .intro {
+    height: auto;
+  }
+
+  .introScene {
+    position: static;
+    height: auto;
+    gap: 40px;
+    padding-top: 72px;
+    padding-bottom: 64px;
+  }
+
+  .introScene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .introScene > .label {
+    margin-top: 0;
+  }
+
+  .facts {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 20px;
+    width: 100%;
+  }
+
+  .numbers ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 20px;
+  }
+
+  .step {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 40px;
+    padding-bottom: 16px;
+  }
+
+  /* A tall close-up should never fill the phone. */
+  .loupe {
+    width: min(100%, calc(32svh * var(--crop)));
+  }
+
+  .pocket {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-top: 56px;
+    padding-bottom: 40px;
+  }
+
+  /* Phone screens become a row you swipe. Each handset is sized from the window,
+     so a whole phone always fits on screen, with the next one peeking in. */
+  .phones {
+    justify-content: flex-start;
+    gap: 16px;
+    margin: 0 calc(-1 * var(--edge));
+    padding: 8px var(--edge) 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 var(--edge);
+    scrollbar-width: none;
+  }
+
+  .phone {
+    flex: 0 0 auto;
+    padding: 6px;
+    border-radius: 30px;
+    scroll-snap-align: center;
+  }
+
+  /* 780 x 1688 screens: width from height, capped by the window's width. */
+  .phone img {
+    width: min(62vw, calc((100svh - 72px - 140px) * 780 / 1688));
+    max-width: none;
+    height: auto;
+    max-height: none;
+    border-radius: 24px;
+  }
+
+  .sectionHead {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .moves {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px 18px;
+  }
+
+  .moves svg {
+    max-width: 160px;
+    margin: 0;
+  }
+
+  /* Features: one after another, each screen with its words. */
+  .featureDesk {
+    display: none;
+  }
+
+  .featurePhone {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  .featurePhone li {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .featurePhone h3 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .study .featurePhone p {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .proofs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .proofs li,
+  .proofs li:not(:nth-child(3n + 1)) {
+    padding: 22px 0;
+    border-left: 0;
+  }
+
+  .rubric {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .moves {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rubric li {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .chip {
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 900px) {
+
+  .lookHead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Colour bands stack, with nothing hidden behind a hover. */
+  .bands {
+    flex: 0 0 auto;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+
+  .bands li,
+  .bands li[data-open] {
+    flex: 0 0 auto;
+    min-height: 0;
+    padding: 14px 18px;
+    box-shadow: inset 0 1px 0 var(--line);
+  }
+
+  .verdict {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .nextScreen {
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .closing {
+    min-height: 0;
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+}
+
+@media (max-width: 768px) {
+  .heroHead {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 56px;
+    padding-bottom: 14px;
+  }
+
+  .client {
+    font-size: min(18vw, 8.4svh);
+    line-height: 0.94;
+    white-space: normal;
+  }
+
+  /* The phone styles set overflow-x on both <html> and <body>, which turns <body>
+     into a scroll box of its own and stops anything sticking. "clip" still hides
+     sideways spill without doing that. */
+  :global(html[data-case-study] body) {
+    overflow-x: clip;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    height: auto;
+  }
+
+  .introScene {
+    position: static;
+    height: auto;
+    padding-top: 80px;
+    padding-bottom: 80px;
+  }
+
+  .visit span,
+  .bands li,
+  .nextScreen,
+  .nextGo {
+    transition: none;
+  }
+
+  .reelTrack {
+    scroll-snap-type: none;
+  }
+}

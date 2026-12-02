@@ -1,16 +1,12 @@
-import { WORK_SAMPLES } from '../data/workSamples'
+import { WORK_SAMPLES, type WorkSample } from '../data/workSamples'
 import styles from './WorkPage.module.css'
 import { MartandCaseStudy } from './MartandCaseStudy'
+import { galleryFor } from '../data/projectImages'
+import { WebsiteCaseStudy } from './WebsiteCaseStudy'
+import { WEBSITE_CASE_STUDIES } from '../data/websiteCaseStudies'
+import { PixelArrow } from './PixelArrow'
 
-type WorkCaseStudy = {
-  slug: string
-  title: string
-  category: string
-  description: string
-  href: string
-  image: string
-  year: string
-  format: string
+type WorkCaseStudy = WorkSample & {
   role: string
   problem: string
   insight: string
@@ -21,10 +17,8 @@ type WorkCaseStudy = {
   quote: string
 }
 
-const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 'category' | 'description' | 'href' | 'image'>> = {
+const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, keyof WorkSample>> = {
   renderfolio: {
-    year: '2026',
-    format: 'CGI study',
     role: '3D visualisation, lighting, material direction, product storytelling',
     problem:
       'A CGI portfolio has to prove more than software control. It needs to show whether the object feels intentional, whether materials read correctly, and whether the render can make a product feel desirable without relying on clutter.',
@@ -49,8 +43,6 @@ const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 
     quote: 'The object has to feel designed before the render feels impressive.'
   },
   armor: {
-    year: '2026',
-    format: 'Brand visual system',
     role: 'Visual design, campaign direction, product-led social assets',
     problem:
       'Armor needed product communication that could turn technical features into crisp, scroll-stopping visuals without making the brand feel noisy or over-designed.',
@@ -75,8 +67,6 @@ const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 
     quote: 'A brand asset should explain the product before the caption has to.'
   },
   alivio: {
-    year: '2025',
-    format: 'Medical product design',
     role: 'Research, industrial design, CAD, prototyping, app logic, testing, presentation',
     problem:
       'Posture correction and TENS therapy products often feel medical, bulky, and difficult to understand. The challenge was to design a wearable device and connected experience that could support daily use without intimidating the user.',
@@ -101,8 +91,6 @@ const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 
     quote: 'The product had to feel like daily support, not another medical instruction.'
   },
   'audio-1': {
-    year: '2024',
-    format: 'Consumer electronics concept',
     role: 'Industrial design, CMF, interface detailing, render presentation',
     problem:
       'Home audio products need to feel technically capable without becoming visually aggressive. The project explored how a speaker-like product can hold presence through proportion, interface detail, and restrained material language.',
@@ -127,8 +115,6 @@ const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 
     quote: 'A good audio product should look controlled before it ever makes sound.'
   },
   osmo: {
-    year: '2024',
-    format: 'Product development study',
     role: 'Sketching, foam modelling, prototyping, ergonomic refinement, presentation',
     problem:
       'Binoculars are held, adjusted, and carried for long periods, so the design problem is not only optical. It is ergonomic, tactile, and behavioural.',
@@ -153,8 +139,6 @@ const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 
     quote: 'The form had to work in the hand before it worked in the render.'
   },
   bedizen: {
-    year: '2024',
-    format: 'Wearable product and UI system',
     role: 'Industrial design, wearable form, app/interface system, product storytelling',
     problem:
       'Cranial audio sits between wearable comfort, personal technology, and medical-adjacent perception. The product needed to feel usable, personal, and credible without becoming visually clinical.',
@@ -179,8 +163,6 @@ const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 
     quote: 'The device should feel personal before it feels technical.'
   },
   'ice-tray': {
-    year: '2024',
-    format: 'Universal design study',
     role: 'Usability research, product redesign, accessibility thinking, presentation',
     problem:
       'A simple ice tray can still exclude users through poor grip, unclear sequence, hard release, and awkward handling. The brief was to improve an everyday object through universal design rather than cosmetic change.',
@@ -205,8 +187,6 @@ const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 
     quote: 'The best universal design disappears into a better everyday action.'
   },
   sailfish: {
-    year: '2025',
-    format: 'Mobility app design',
     role: 'UX strategy, information architecture, UI design, prototype storytelling',
     problem:
       'A futuristic mobility system can easily become difficult to understand if the app overloads the user with novelty. The commuting flow needed to make route planning, timing, and trip confidence feel calm.',
@@ -231,8 +211,6 @@ const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 
     quote: 'The future of mobility still has to answer one basic question: where do I go next?'
   },
   medwise: {
-    year: '2025',
-    format: 'Healthcare decision-support app',
     role: 'UX research, healthcare flows, UI design, warning hierarchy, prototype logic',
     problem:
       'Drug interaction information is often dense, technical, and difficult for non-experts to act on. The app needed to make risk visible without creating panic or false confidence.',
@@ -257,8 +235,6 @@ const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 
     quote: 'The screen should reduce confusion without reducing caution.'
   },
   palan: {
-    year: '2024',
-    format: 'Packaging design',
     role: 'Packaging structure, visual hierarchy, shelf presence, brand presentation',
     problem:
       'Packaging has to perform in seconds. It needs to communicate category, quality, and brand recall while still working as a physical object on a shelf.',
@@ -283,8 +259,6 @@ const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 
     quote: 'The package has to sell the product before anyone reads the details.'
   },
   'ev-charging': {
-    year: '2025',
-    format: 'Mobility system design',
     role: 'Systems research, service mapping, UX strategy, interface logic, presentation',
     problem:
       'EV charging anxiety is not only a battery problem. It comes from uncertain infrastructure, poor information, unreliable support, and the fear of being stranded without a clear recovery path.',
@@ -309,10 +283,8 @@ const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 
     quote: 'Range anxiety is a service design problem hiding inside an infrastructure problem.'
   },
   martand: {
-    year: '2025',
-    format: 'Motion and animation',
-    role: 'Animation, art direction, frame rendering',
-    problem: 'A motion study exploring form, light, and rhythm as a scroll-driven experience.',
+    role: 'Industrial design, ornament and form development',
+    problem: 'A sterling silver fountain pen that carries temple ornament and a story while staying comfortable to write with.',
     insight: 'Motion becomes material when every frame is designed, not just transitioned through.',
     approach: [
       'Rendered the sequence frame by frame for frame-perfect scrubbing.',
@@ -332,26 +304,6 @@ const CASE_STUDY_DETAILS: Record<string, Omit<WorkCaseStudy, 'slug' | 'title' | 
     deliverables: ['Animation sequence', 'Art direction', 'Frame rendering', 'Scroll interaction'],
     quote: 'Motion becomes material when every frame is designed.',
   }
-}
-
-// Self-hosted process imagery pulled from each project's Behance case study.
-// public/work/<slug>/01.webp … NN.webp, in Behance display order.
-const GALLERY_COUNTS: Record<string, number> = {
-  alivio: 10,
-  'audio-1': 9,
-  armor: 10,
-  osmo: 10,
-  bedizen: 10,
-  'ice-tray': 8,
-  sailfish: 6,
-  medwise: 9,
-  palan: 6,
-  'ev-charging': 10,
-}
-
-function galleryFor(slug: string): string[] {
-  const count = GALLERY_COUNTS[slug] ?? 0
-  return Array.from({ length: count }, (_, i) => `/work/${slug}/${String(i + 1).padStart(2, '0')}.webp`)
 }
 
 const WORK_CASE_STUDIES: WorkCaseStudy[] = WORK_SAMPLES.map(sample => ({
@@ -395,9 +347,7 @@ function WorkDetail({ work, onBack }: { work: WorkCaseStudy; onBack: () => void 
   return (
     <div className={styles.detail}>
       <button className={styles.backBtn} onClick={onBack}>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <PixelArrow dir="left" size={18} />
         All work
       </button>
 
@@ -519,9 +469,7 @@ function WorkDetail({ work, onBack }: { work: WorkCaseStudy; onBack: () => void 
         </div>
         <a href={work.href} target="_blank" rel="noreferrer" className={styles.projectLink}>
           View on Behance
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M3 7H11M11 7L7 3M11 7L7 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <PixelArrow dir="right" size={18} />
         </a>
       </section>
     </div>
@@ -547,6 +495,16 @@ export function WorkPage({
 
   const activeWork = activeSlug ? WORK_CASE_STUDIES.find(work => work.slug === activeSlug) : undefined
 
+  // Website case studies have their own full-width layout, without this page's frame.
+  const website = activeWork && WEBSITE_CASE_STUDIES[activeWork.slug]
+  if (website) {
+    return (
+      <main className="routeEnter">
+        <WebsiteCaseStudy study={website} onBack={closeWork} onNavigate={onNavigate} />
+      </main>
+    )
+  }
+
   const body = activeWork ? (
     activeWork.slug === 'martand'
       ? <MartandCaseStudy onBack={closeWork} onNavigate={onNavigate} />
@@ -555,9 +513,9 @@ export function WorkPage({
     <>
       {!embedded && (
         <header className={styles.pageHeader}>
-          <h1 className={styles.pageTitle}>Projects</h1>
+          <h1 className={styles.pageTitle}>Work</h1>
           <p className={styles.pageSubtitle}>
-            Selected projects structured as case studies across product design, interface systems, CGI, packaging, mobility, healthcare, and brand visuals.
+            Selected work structured as case studies across product design, interface systems, CGI, packaging, mobility, healthcare, and brand visuals.
           </p>
         </header>
       )}

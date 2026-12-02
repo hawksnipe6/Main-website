@@ -42,7 +42,7 @@
 
 .headline {
   font-size: clamp(44px, 5.6vw, 76px);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 0.98;
   letter-spacing: -0.055em;
   color: var(--noc-white);
@@ -55,7 +55,7 @@
 }
 
 .sub {
-  font-size: 16px;
+  font-size: var(--fs-lead);
   font-weight: 400;
   color: var(--noc-grey-5);
   line-height: 1.65;
@@ -73,8 +73,8 @@
 
 .btnGhost {
   font-family: var(--noc-font);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--fs-small);
+  font-weight: 400;
   color: var(--noc-grey-5);
   background: transparent;
   border: none;
@@ -94,8 +94,8 @@
 
 .btnPrimary {
   font-family: var(--noc-font);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--fs-small);
+  font-weight: 500;
   color: var(--noc-white);
   background: var(--noc-grey-1);
   backdrop-filter: blur(12px);
@@ -137,7 +137,7 @@
   }
 
   .sub {
-    font-size: 15px;
+    font-size: var(--fs-body);
     max-width: 340px;
   }
 }
@@ -191,7 +191,7 @@
 
   .btnPrimary {
     padding: 12px 22px;
-    font-size: 12.5px;
+    font-size: 14px;
     box-shadow: none;
   }
 }

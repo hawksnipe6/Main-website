@@ -1,0 +1,75 @@
+/* "Start a Project": a dark pill with a flowing orange bottom edge and glow.
+   The element + doubled class selector beats each button's own colour and hover
+   rules, while leaving its size, padding and show/hide rules alone. */
+:is(a, button).glow.glow {
+  /* Shades of orange only. Two identical passes, so the slide loops without a seam. */
+  --shades: linear-gradient(90deg,
+    #b8400d 0%, #e8612a 8.33%, #ff7a14 16.66%, #ffab5c 25%, #ff7a14 33.33%, #e8612a 41.66%,
+    #b8400d 50%, #e8612a 58.33%, #ff7a14 66.66%, #ffab5c 75%, #ff7a14 83.33%, #e8612a 91.66%,
+    #b8400d 100%);
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  border: 0;
+  border-radius: 999px;
+  background: var(--shades) 0 0 / 200% 100%;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #fff;
+  animation: shades 3s linear infinite;
+  transition: transform 0.25s ease;
+}
+
+/* The glow underneath, in step with the edge. */
+:is(a, button).glow.glow::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  right: 14%;
+  bottom: -5px;
+  left: 14%;
+  height: 16px;
+  border-radius: 999px;
+  background: inherit;
+  filter: blur(11px);
+  opacity: 0.85;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+/* The dark face. It stops 2px short, which leaves the orange edge showing. */
+:is(a, button).glow.glow::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -0.5px -0.5px 2px;
+  border-radius: inherit;
+  background: #101010;
+}
+
+/* On the dark theme a hairline separates the face from the page. */
+:global([data-theme='dark']) :is(a, button).glow.glow::after {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+:is(a, button).glow.glow:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+:is(a, button).glow.glow:hover::before {
+  opacity: 1;
+  filter: blur(14px);
+}
+
+@keyframes shades {
+  from { background-position: 0% 0; }
+  to { background-position: 100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button).glow.glow {
+    animation: none;
+    transition: none;
+  }
+}

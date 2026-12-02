@@ -1,0 +1,201 @@
+/* ── Phones and touch screens: title, swipeable gallery, summary ── */
+.feature {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 20px;
+}
+
+.head {
+  display: contents;
+}
+
+.title {
+  order: 1;
+  margin-bottom: 14px;
+}
+
+.title h2 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--noc-white);
+}
+
+.title p {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--noc-grey-5);
+}
+
+/* Images share one height and keep their own shapes, so nothing is cropped. */
+.strip {
+  order: 2;
+  display: flex;
+  gap: 10px;
+  height: min(64vw, 520px);
+  margin: 0 calc(-1 * (var(--gutter) + var(--site-padding)));
+  padding: 0 calc(var(--gutter) + var(--site-padding));
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 calc(var(--gutter) + var(--site-padding));
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip:focus-visible {
+  outline-offset: -2px;
+}
+
+.slide {
+  flex: 0 0 auto;
+  display: block;
+  height: 100%;
+  scroll-snap-align: start;
+  background: var(--noc-grey-1);
+}
+
+.slide img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: calc(100vw - 2 * (var(--gutter) + var(--site-padding)));
+  object-fit: contain;
+}
+
+/* How far along the gallery you are. */
+.track {
+  order: 3;
+  position: relative;
+  flex-shrink: 0;
+  height: 2px;
+  margin-top: 14px;
+  background: var(--noc-grey-2);
+}
+
+.track span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--noc-white);
+}
+
+.intro {
+  order: 4;
+  margin-top: 16px;
+}
+
+.intro p {
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: left;
+  color: var(--noc-grey-5);
+}
+
+.intro a {
+  display: inline-block;
+  margin-top: 12px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--noc-white);
+}
+
+.intro a span {
+  display: inline-block;
+  margin-left: 4px;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.intro a:hover span {
+  transform: translateX(4px);
+}
+
+/* ── Desktop: one full screen, wheel-driven gallery ─────── */
+@media (min-width: 901px) and (hover: hover) {
+  .feature {
+    box-sizing: border-box;
+    height: calc(100vh - 72px);
+    height: calc(100svh - 72px);
+    min-height: 540px;
+    padding: 24px 0 20px;
+    container-type: inline-size;
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: start;
+    gap: 32px;
+    margin-bottom: 20px;
+  }
+
+  .title,
+  .intro,
+  .strip,
+  .track {
+    order: 0;
+  }
+
+  .track {
+    margin-top: 18px;
+  }
+
+  .title,
+  .intro {
+    margin: 0;
+  }
+
+  .title h2 {
+    font-size: clamp(28px, 2.9vw, 46px);
+    text-wrap: balance;
+  }
+
+  .intro p {
+    font-size: 13.5px;
+  }
+
+  /* Takes all the height left over, and runs off the right edge of the screen so
+     it is clear there is more to see. The matching padding lets the last image
+     come to rest on the page margin. */
+  .strip {
+    --bleed: calc((100vw - min(var(--max-width), 100vw - 2 * (var(--gutter) + var(--site-padding)))) / 2);
+    flex: 1;
+    gap: 12px;
+    height: auto;
+    min-height: 0;
+    /* At most tall enough for the cover (101:79) to fill 84% of the gallery,
+       so a clear slice of the next image always shows. */
+    max-height: calc((100cqw + var(--bleed)) * 0.84 * 79 / 101);
+    margin: 0 calc(-1 * var(--bleed)) 0 0;
+    padding: 0 var(--bleed) 0 0;
+    scroll-snap-type: none;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .strip[data-dragging],
+  .strip[data-dragging] .slide {
+    cursor: grabbing;
+  }
+
+  .slide img {
+    max-width: 68vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro a span {
+    transition: none;
+  }
+}

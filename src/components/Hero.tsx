@@ -1,3 +1,4 @@
+import { startButtonClass, startButtonProps } from './StartButton'
 import styles from './Hero.module.css'
 import { GridBackground } from './GridBackground'
 import { GridCanvas } from './GridCanvas'
@@ -21,7 +22,7 @@ export function Hero({ onBooking, onSeeWork }: { onBooking: () => void; onSeeWor
             identities, and the motion and CGI that launch them.
           </p>
           <div className={`${styles.actions} reveal reveal-d2`}>
-            <button className={styles.btnPrimary} onClick={onBooking}>Start a Project</button>
+            <button {...startButtonProps} className={`${styles.btnPrimary} ${startButtonClass}`} onClick={onBooking}>Start a Project</button>
             {onSeeWork && (
               <button className={styles.btnGhost} onClick={onSeeWork}>See the work</button>
             )}

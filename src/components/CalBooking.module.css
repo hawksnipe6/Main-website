@@ -1,0 +1,58 @@
+.wrap {
+  width: 100%;
+}
+
+/* Space is held while the booker loads so the page does not jump. */
+.cal {
+  width: 100%;
+  min-height: 560px;
+  overflow: auto;
+  border-radius: 14px;
+}
+
+.cal:not([data-started]),
+.cal[data-started]:empty {
+  background:
+    linear-gradient(90deg, transparent, var(--noc-glass-bg-mid), transparent) 0 0 / 40% 100% no-repeat,
+    var(--noc-glass-bg);
+  animation: calWait 1.4s ease-in-out infinite;
+}
+
+@keyframes calWait {
+  from {
+    background-position: -40% 0, 0 0;
+  }
+
+  to {
+    background-position: 140% 0, 0 0;
+  }
+}
+
+.compact .cal {
+  min-height: 480px;
+}
+
+.fallback {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--noc-grey-4);
+  text-align: left;
+}
+
+.fallback a {
+  color: var(--noc-white);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .cal {
+    min-height: 890px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal:not([data-started]) {
+    animation: none;
+  }
+}

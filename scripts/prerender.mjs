@@ -3,7 +3,7 @@
 // explicitly (rather than relying on platform default behaviour) — if a route
 // is added to or removed from PRERENDER_ROUTES/CONCEPT_PAGES in meta.ts, add or
 // remove the matching rewrite in vercel.json too.
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
@@ -14,7 +14,10 @@ import {
   workCollectionSchema,
   breadcrumbSchema,
   workItemSchema,
-  sitemapUrls,
+  blogPostSchema,
+  blogIndexSchema,
+  contactPageSchema,
+  sitemapEntries,
 } from '../src/seo/meta.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -33,7 +36,8 @@ function replaceTag(html, pattern, replacement) {
 }
 
 function jsonLd(id, value) {
-  return `<script type="application/ld+json" id="${id}">${JSON.stringify(value)}</script>`
+  // Escape "<" so no value can close the script tag early.
+  return `<script type="application/ld+json" id="${id}">${JSON.stringify(value).replace(/</g, '\\u003c')}</script>`
 }
 
 function buildRoute(template, { page, slug, path }) {
@@ -122,11 +126,27 @@ function buildRoute(template, { page, slug, path }) {
         breadcrumbSchema([
           { name: 'Home', url: SITE_URL },
           { name: 'Work', url: `${SITE_URL}/work` },
-          { name: meta.title.replace(' | Nocturnal Work', ''), url: meta.canonical },
+          { name: meta.title.replace(' | Nocturnal', ''), url: meta.canonical },
         ])
       )
     )
   }
+  if (page === 'blog' && slug) {
+    const post = blogPostSchema(slug)
+    if (post) extraLd.push(jsonLd('schema-blog-post', post))
+    extraLd.push(
+      jsonLd(
+        'schema-breadcrumb',
+        breadcrumbSchema([
+          { name: 'Home', url: SITE_URL },
+          { name: 'Journal', url: `${SITE_URL}/blog` },
+          { name: meta.title.replace(' | Nocturnal Journal', ''), url: meta.canonical },
+        ])
+      )
+    )
+  }
+  if (page === 'blog' && !slug) extraLd.push(jsonLd('schema-blog', blogIndexSchema()))
+  if (page === 'contact') extraLd.push(jsonLd('schema-contact', contactPageSchema()))
   if (extraLd.length) {
     html = html.replace('</head>', `    ${extraLd.join('\n    ')}\n  </head>`)
   }
@@ -139,7 +159,53 @@ function buildRoute(template, { page, slug, path }) {
   html = replaceTag(html, /<div id="root"><\/div>/, `<div id="root">${appHtml}</div>`)
   html = replaceTag(html, /<noscript>[\s\S]*?<\/noscript>\n?\s*/, '')
 
+  // The page's own stylesheet(s) and script, which would otherwise arrive only once
+  // its lazy-loaded code runs: without them the prerendered HTML shows unstyled,
+  // then jumps into place (layout shift).
+  const routeAssets = assetsFor(routeSource(page, slug))
+  if (routeAssets) html = html.replace('</head>', `    ${routeAssets}\n  </head>`)
+
   return html
+}
+
+// ── Route assets from Vite's client manifest ───────────────────────────────
+const manifestPath = resolve(root, 'dist/.vite/manifest.json')
+const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+
+/** The source file of the lazy component that renders a route (see App.tsx). */
+function routeSource(page, slug) {
+  return {
+    work: slug ? 'src/components/WorkPage.tsx' : 'src/components/WorkIndex.tsx',
+    blog: slug ? 'src/components/BlogPost.tsx' : 'src/components/BlogIndex.tsx',
+    renders: 'src/components/RenderGallery.tsx',
+    contact: 'src/components/ContactPage.tsx',
+    privacy: 'src/components/PrivacyPage.tsx',
+    terms: 'src/components/TermsPage.tsx',
+    thankYou: 'src/components/ThankYouPage.tsx',
+    notFound: 'src/components/NotFoundPage.tsx',
+  }[page]
+}
+
+/** <link> tags for a chunk's CSS (and its static imports' CSS) plus a modulepreload. */
+function assetsFor(source) {
+  const entry = source && manifest[source]
+  if (!entry) return ''
+  const css = new Set()
+  const js = new Set([entry.file])
+  const seen = new Set()
+  const visit = (key) => {
+    const chunk = manifest[key]
+    if (!chunk || seen.has(key) || chunk.isEntry) return
+    seen.add(key)
+    chunk.css?.forEach((file) => css.add(file))
+    js.add(chunk.file)
+    chunk.imports?.forEach(visit)
+  }
+  visit(source)
+  return [
+    ...[...css].map((file) => `<link rel="stylesheet" crossorigin href="/${file}">`),
+    ...[...js].map((file) => `<link rel="modulepreload" crossorigin href="/${file}">`),
+  ].join('\n    ')
 }
 
 const template = await readFile(distIndex, 'utf8')
@@ -163,14 +229,21 @@ for (const route of PRERENDER_ROUTES) {
   console.log(`[prerender] wrote ${meta.outPath}`)
 }
 
-// Sitemap — indexable URLs only, <loc> alone. No fabricated lastmod/changefreq/priority.
+// Sitemap — indexable URLs only. lastmod only where a real date exists (journal
+// posts); no fabricated lastmod/changefreq/priority anywhere else.
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  sitemapUrls()
-    .map((loc) => `  <url>\n    <loc>${loc}</loc>\n  </url>`)
+  sitemapEntries()
+    .map(({ loc, lastmod }) => `  <url>\n    <loc>${loc}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}\n  </url>`)
     .join('\n') +
   '\n</urlset>\n'
 
 await writeFile(resolve(root, 'dist/sitemap.xml'), sitemap, 'utf8')
 console.log('[prerender] wrote dist/sitemap.xml')
+
+// The server bundle was only needed to render the pages above. Remove it so it is
+// never published with the site.
+await rm(resolve(root, 'dist/server'), { recursive: true, force: true })
+await rm(resolve(root, 'dist/.vite'), { recursive: true, force: true })
+console.log('[prerender] removed dist/server')

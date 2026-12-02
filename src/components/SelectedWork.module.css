@@ -1,0 +1,152 @@
+.section {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  z-index: 1;
+  padding: var(--section-padding-v) 0;
+  background: var(--noc-black);
+}
+
+/* The heading, the iPads and the link all sit inside the same page margins. */
+.section > :global(.section-head),
+.section > .grid,
+.section > .all {
+  margin-left: var(--section-edge);
+  margin-right: var(--section-edge);
+}
+
+/* Same heading pattern as every section, but with a wider measure so it reads as
+   two or three lines against the large iPads below it. */
+.section > :global(.section-head) :global(.section-title) {
+  max-width: 30ch;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(56px, 8vh, 96px) clamp(24px, 3vw, 48px);
+  margin-top: var(--space-head);
+  list-style: none;
+}
+
+.card {
+  display: block;
+  color: var(--noc-white);
+}
+
+/* The iPad itself is IpadScreen; here it only lifts on hover. */
+.ipad {
+  transition: transform 0.7s var(--ease), box-shadow 0.7s var(--ease);
+}
+
+.ipad img {
+  transition: transform 1.2s var(--ease);
+}
+
+/* A website scrolls down its home page when pointed at. */
+.ipad img[data-site] {
+  transition: transform 5s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'index name arrow'
+    'index format arrow';
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 24px 0 0;
+}
+
+.index {
+  grid-area: index;
+  font-size: var(--fs-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--noc-grey-4);
+}
+
+.name {
+  grid-area: name;
+  font-size: clamp(24px, 2.4vw, 36px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.format {
+  grid-area: format;
+  font-size: var(--fs-lead);
+  color: var(--noc-grey-4);
+}
+
+.arrow {
+  grid-area: arrow;
+  align-self: center;
+  font-size: 28px;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: opacity 0.3s, transform 0.5s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .ipad,
+  .card:focus-visible .ipad {
+    transform: translateY(-8px);
+    box-shadow: 0 0 0 1px #3a3a3f, 0 0 0 3px #cfcfd4, 0 56px 90px -40px rgba(0, 0, 0, 0.55);
+  }
+
+  .card:hover .ipad img,
+  .card:focus-visible .ipad img {
+    transform: scale(1.04);
+  }
+
+  .card:hover .ipad img[data-site],
+  .card:focus-visible .ipad img[data-site] {
+    transform: translateY(calc(-100% + 62cqw));
+  }
+
+  .card:hover .arrow,
+  .card:focus-visible .arrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.all {
+  display: inline-flex;
+  gap: 10px;
+  margin-top: clamp(48px, 7vh, 72px);
+  padding-bottom: 4px;
+  border-bottom: 1px solid currentColor;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--noc-white);
+}
+
+.all span {
+  transition: transform 0.3s var(--ease);
+}
+
+.all:hover span {
+  transform: translateX(5px);
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+
+  .meta {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    padding: 18px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ipad,
+  .ipad img,
+  .arrow {
+    transition: none;
+  }
+}

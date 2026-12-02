@@ -1,0 +1,8 @@
+.arrow {
+  display: inline-block;
+  flex-shrink: 0;
+  /* Sits on the text's line, a touch below the baseline. */
+  vertical-align: -0.2em;
+  shape-rendering: crispEdges;
+  image-rendering: pixelated;
+}

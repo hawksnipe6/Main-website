@@ -20,11 +20,7 @@
 }
 
 .header {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
-  margin-bottom: 80px;
-  align-items: end;
+  margin-bottom: var(--space-head);
 }
 
 .grid {
@@ -56,8 +52,9 @@
 
 .title {
   display: block;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--fs-h3);
+  letter-spacing: -0.02em;
+  font-weight: 400;
   color: var(--noc-white);
   line-height: 1.25;
   transition: color 0.2s ease;
@@ -70,10 +67,12 @@
 
 .body {
   display: block;
-  font-size: 13px;
+  max-width: 46ch;
+  font-size: var(--fs-body);
   font-weight: 400;
+  text-align: left;
   color: var(--noc-grey-5);
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
 .overlay {
@@ -160,15 +159,15 @@
 
 .panelNum {
   display: block;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 400;
   color: var(--noc-accent);
   margin-bottom: 14px;
 }
 
 .panelTitle {
   font-size: clamp(30px, 4vw, 56px);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 0.98;
   color: var(--noc-white);
   margin-bottom: 10px;
@@ -176,7 +175,7 @@
 
 .panelBody {
   max-width: 700px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--noc-grey-5);
 }
@@ -187,8 +186,8 @@
   gap: 8px;
   width: fit-content;
   margin-top: 12px;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--noc-accent);
@@ -230,8 +229,8 @@
 }
 
 .scopeTitle {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 400;
   color: var(--noc-grey-4);
   margin-bottom: 8px;
   text-transform: uppercase;
@@ -264,7 +263,7 @@
 
 .scopeListCompact li {
   gap: 10px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
 }
 
@@ -322,14 +321,14 @@
 }
 
 .processNum {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 400;
   color: var(--noc-accent);
 }
 
 .processCardTitle {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--noc-white);
   line-height: 1.2;
   margin-bottom: 3px;
@@ -434,7 +433,7 @@
   }
 
   .body {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.62;
   }
 
@@ -458,7 +457,7 @@
   }
 
   .panelBody {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.55;
   }
 

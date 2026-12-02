@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import styles from './BackToTop.module.css'
+import { PixelArrow } from './PixelArrow'
 
 // Show once the user has scrolled past roughly one viewport.
 const SHOW_AFTER_VH = 1
@@ -40,9 +41,7 @@ export function BackToTop({
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
     >
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M8 13V3M8 3L3.5 7.5M8 3l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <PixelArrow dir="up" size={18} />
     </button>
   )
 }

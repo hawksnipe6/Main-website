@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
+import { startButtonClass, startButtonProps } from './StartButton'
 import styles from './Footer.module.css'
+import { PixelArrow } from './PixelArrow'
 
 // Same Web3Forms key as the scheduler; submissions arrive by email tagged as
 // Ledger subscriptions. Moved here from the retired Ledger section.
@@ -35,33 +37,40 @@ const SOCIAL_LINKS = [
   },
 ]
 
-type FooterLink = { label: string; href: string; navigate?: boolean }
+type FooterLink = { label: string; href: string; navigate?: boolean; external?: boolean }
 
 const FOOTER_COLS: { title: string; links: FooterLink[] }[] = [
   {
-    title: 'Studio',
+    title: 'Site',
     links: [
+      { label: 'Home', href: '/', navigate: true },
+      { label: 'Work', href: '/work', navigate: true },
+      { label: 'Render Gallery', href: '/renders', navigate: true },
+      { label: 'Journal', href: '/blog', navigate: true },
       { label: 'Contact', href: '/contact', navigate: true },
-      { label: 'Services', href: '/#services' },
-      { label: 'Testimonials', href: '/#testimonials' },
     ],
   },
   {
-    title: 'Engage',
+    title: 'Services',
     links: [
-      { label: 'Careers', href: 'careers' },
+      { label: 'Industrial design', href: '/#services' },
+      { label: 'UI/UX systems', href: '/#services' },
+      { label: 'Brand design', href: '/#services' },
+      { label: 'Motion and CGI', href: '/#services' },
+    ],
+  },
+  {
+    title: 'Connect',
+    links: [
+      ...SOCIAL_LINKS.map(({ label, href }) => ({ label, href, external: true })),
       { label: 'work@getnctrnl.com', href: 'mailto:work@getnctrnl.com' },
       { label: '+91 70454 21516', href: 'tel:+917045421516' },
-    ],
-  },
-  {
-    title: 'Legal',
-    links: [
-      { label: 'Privacy Policy', href: '/privacy', navigate: true },
-      { label: 'Terms of Service', href: '/terms', navigate: true },
+      { label: 'Careers', href: 'careers' },
     ],
   },
 ]
+
+const WORDMARK = 'Nocturnal'
 
 export function Footer({ onNavigate }: { onNavigate?: (path: string) => void }) {
   const [careerOpen, setCareerOpen] = useState(false)
@@ -74,6 +83,12 @@ export function Footer({ onNavigate }: { onNavigate?: (path: string) => void }) 
   }, [careerOpen])
 
   const validEmail = /\S+@\S+\.\S+/.test(email)
+
+  const go = (href: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!onNavigate || e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    onNavigate(href)
+  }
 
   const subscribe = async () => {
     if (!validEmail || status === 'sending') return
@@ -100,89 +115,93 @@ export function Footer({ onNavigate }: { onNavigate?: (path: string) => void }) 
   return (
     <>
       <footer className={styles.footer}>
-        <div className={styles.top}>
-          <div className={styles.colBrand}>
-            <a href="/#hero" className={styles.logo}>Nocturnal</a>
-            <p className={styles.tagline}>
-              Multidisciplinary design studio, Mumbai. One studio holds the
-              object, the interface, the brand, and the film.
+        <div className={styles.inner}>
+          <div className={styles.closing}>
+            <p className={styles.label}>
+              <span><PixelArrow dir="right" /></span>Start a project
             </p>
-            {status === 'done' ? (
-              <p className={styles.subscribeSuccess}>Done. First note lands next month.</p>
-            ) : (
-              <>
-                <form
-                  className={styles.subscribeForm}
-                  onSubmit={(e) => { e.preventDefault(); subscribe() }}
-                >
-                  <input
-                    className={styles.subscribeInput}
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@company.com"
-                    aria-label="Email address"
-                  />
-                  <button
-                    type="submit"
-                    className={styles.subscribeButton}
-                    disabled={!validEmail || status === 'sending'}
-                  >
-                    {status === 'sending' ? '…' : 'Subscribe'}
-                  </button>
-                </form>
-                {status === 'error' && (
-                  <p className={styles.subscribeError}>That did not go through. Try once more.</p>
-                )}
-              </>
-            )}
+            <div>
+              <h2 className={styles.closingTitle} data-glitch="">Have something to make? Let’s make it last.</h2>
+              <div className={styles.actions}>
+                <a {...startButtonProps} href="/contact" className={`${styles.start} ${startButtonClass}`} onClick={go('/contact')}>
+                  Start a Project
+                </a>
+                <a href="mailto:work@getnctrnl.com" className={styles.mail}>
+                  work@getnctrnl.com
+                </a>
+              </div>
+            </div>
           </div>
 
-          {FOOTER_COLS.map((col) => (
-            <nav key={col.title} className={styles.col} aria-label={col.title}>
-              <ul className={styles.colLinks}>
-                {col.links.map((link) => (
-                  <li key={link.label}>
-                    {link.href === 'careers' ? (
-                      <button className={styles.linkButton} onClick={() => setCareerOpen(true)} type="button">
-                        {link.label}
-                      </button>
-                    ) : link.navigate ? (
-                      <a
-                        href={link.href}
-                        className={styles.linkButton}
-                        onClick={(e) => { e.preventDefault(); onNavigate?.(link.href) }}
-                      >
-                        {link.label}
-                      </a>
-                    ) : (
-                      <a href={link.href}>{link.label}</a>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              {col.title === 'Engage' && (
-                <div className={styles.socialRow} aria-label="Social links">
-                  {SOCIAL_LINKS.map((social) => (
-                    <a
-                      key={social.label}
-                      href={social.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={social.label}
-                    >
-                      {social.icon}
-                    </a>
-                  ))}
-                </div>
+          <div className={styles.top}>
+            <div className={styles.colBrand}>
+              <p className={styles.colTitle}>Studio</p>
+              <p className={styles.tagline}>
+                A multidisciplinary design studio. One team for the object, the interface, the brand and the film.
+              </p>
+              <p className={styles.place}>Mumbai, India</p>
+              {status === 'done' ? (
+                <p className={styles.subscribeSuccess}>Done. First note lands next month.</p>
+              ) : (
+                <>
+                  <form className={styles.subscribeForm} onSubmit={(e) => { e.preventDefault(); subscribe() }}>
+                    <input
+                      className={styles.subscribeInput}
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Monthly notes: you@company.com"
+                      aria-label="Email address for monthly notes"
+                    />
+                    <button type="submit" className={styles.subscribeButton} disabled={!validEmail || status === 'sending'}>
+                      {status === 'sending' ? '…' : 'Subscribe'}
+                    </button>
+                  </form>
+                  {status === 'error' && <p className={styles.subscribeError}>That did not go through. Try once more.</p>}
+                </>
               )}
-            </nav>
-          ))}
-        </div>
+            </div>
 
-        <div className={styles.bottom}>
-          <span>© {new Date().getFullYear()} Nocturnal. All rights reserved.</span>
-          <span>Multidisciplinary design studio, Mumbai</span>
+            {FOOTER_COLS.map((col) => (
+              <nav key={col.title} className={styles.col} aria-label={col.title}>
+                <p className={styles.colTitle}>{col.title}</p>
+                <ul className={styles.colLinks}>
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      {link.href === 'careers' ? (
+                        <button className={styles.linkButton} onClick={() => setCareerOpen(true)} type="button">
+                          {link.label}
+                        </button>
+                      ) : link.navigate ? (
+                        <a href={link.href} onClick={go(link.href)}>
+                          {link.label}
+                        </a>
+                      ) : link.external ? (
+                        <a href={link.href} target="_blank" rel="noreferrer">
+                          {link.label} <span aria-hidden="true"><PixelArrow dir="up-right" size={18} /></span>
+                        </a>
+                      ) : (
+                        <a href={link.href}>{link.label}</a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+
+          <div className={styles.wordmark} aria-hidden="true" data-glitch="" data-glitch-near="180">
+            {WORDMARK}
+          </div>
+
+          <div className={styles.bottom}>
+            <span>© {new Date().getFullYear()} Nocturnal</span>
+            <span className={styles.legal}>
+              <a href="/privacy" onClick={go('/privacy')}>Privacy</a>
+              <span aria-hidden="true">/</span>
+              <a href="/terms" onClick={go('/terms')}>Terms</a>
+            </span>
+          </div>
         </div>
       </footer>
 

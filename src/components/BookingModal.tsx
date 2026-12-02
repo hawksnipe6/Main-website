@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Scheduler } from './Scheduler'
+import { CalBooking } from './CalBooking'
 import styles from './BookingModal.module.css'
 
 interface Props {
@@ -21,7 +21,7 @@ export function BookingModal({ onClose }: Props) {
 
   return (
     <div className={styles.backdrop} onClick={onClose} role="dialog" aria-modal="true">
-      <div className={styles.modal} onClick={e => e.stopPropagation()}>
+      <div className={`${styles.modal} ${showCalendar ? styles.modalWide : ''}`} onClick={e => e.stopPropagation()}>
         <button className={styles.close} onClick={onClose} aria-label="Close">x</button>
 
         {!showCalendar ? (
@@ -50,7 +50,7 @@ export function BookingModal({ onClose }: Props) {
                 Back
               </button>
             </div>
-            <Scheduler />
+            <CalBooking compact />
           </div>
         )}
       </div>

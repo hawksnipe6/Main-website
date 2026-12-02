@@ -1,16 +1,140 @@
 .page {
+  --grid-line: color-mix(in srgb, var(--noc-white) 10%, transparent);
   padding-top: var(--page-padding-top);
-  min-height: 100vh;
-  min-height: 100dvh;
 }
 
-/* ── Dome stage ─────────────────────────────────────────── */
+/* ── Draggable canvas ───────────────────────────────────── */
 .stage {
   position: relative;
   width: 100%;
   height: calc(100vh - var(--page-padding-top));
   height: calc(100svh - var(--page-padding-top));
-  min-height: 520px;
+  min-height: 360px;
   overflow: hidden;
+  overflow: clip; /* focusing an off-screen cell must not scroll the stage */
+  border-top: 1px solid var(--grid-line);
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+
+/* Zero-size origin at the centre of the stage; the drag zoom scales around it. */
+.plane {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.plane[data-ready] {
+  opacity: 1;
+}
+
+/* Right + bottom edges of every cell draw the faint grid. */
+.cell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--grid-line);
+  border-bottom: 1px solid var(--grid-line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cell:focus-visible {
+  outline: 1px solid var(--noc-white);
+  outline-offset: -6px;
+}
+
+.stage[data-dragging],
+.stage[data-dragging] .cell {
+  cursor: grabbing;
+}
+
+.frame {
+  position: absolute;
+  inset: 54px 50px;
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform 0.5s ease-out;
+}
+
+@media (hover: hover) {
+  .stage:not([data-dragging]) .cell:hover .frame img {
+    transform: scale(1.08);
+  }
+}
+
+@media (max-width: 639px) {
+  .frame {
+    inset: 32px 26px;
+  }
+}
+
+/* ── Full-size viewer ───────────────────────────────────── */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000; /* below the custom cursor (9999) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 76px 24px;
+  background: color-mix(in srgb, var(--noc-black) 96%, transparent);
+  cursor: zoom-out;
+  animation: viewerIn 0.25s ease;
+}
+
+.viewerImage {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  padding: 10px 20px;
+  border: 1px solid var(--noc-grey-2);
+  border-radius: 999px;
+  background: none;
+  color: var(--noc-white);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@keyframes viewerIn {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plane,
+  .frame img {
+    transition: none;
+  }
+
+  .viewer {
+    animation: none;
+  }
 }
