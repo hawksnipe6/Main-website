@@ -45,9 +45,36 @@
   text-underline-offset: 3px;
 }
 
-@media (max-width: 768px) {
+/* cal.com lays the booker out side by side when it is wide and stacked when it is narrow, and
+   tells the page its height only after it loads. These are the settled heights measured at each
+   width, so what sits below it does not jump when it arrives. */
+@media (max-width: 1099px) {
   .cal {
-    min-height: 890px;
+    min-height: 1750px;
+  }
+}
+
+@media (max-width: 960px) {
+  .cal {
+    min-height: 1660px;
+  }
+}
+
+@media (max-width: 800px) {
+  .cal {
+    min-height: 1600px;
+  }
+}
+
+@media (max-width: 520px) {
+  .cal {
+    min-height: 1450px;
+  }
+}
+
+@media (max-width: 400px) {
+  .cal {
+    min-height: 1390px;
   }
 }
 

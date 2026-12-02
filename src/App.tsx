@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useState, type ComponentType, type MouseEvent } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import { Nav } from './components/Nav'
 import { Hero } from './components/Hero'
@@ -13,6 +13,7 @@ import { useSmoothScroll } from './hooks/useSmoothScroll'
 import { useGlitchTitles } from './hooks/useGlitchTitles'
 import { Testimonials } from './components/Testimonials'
 import { ClientStrip } from './components/ClientStrip'
+import { ComingSoon } from './components/ComingSoon'
 import { SelectedWork } from './components/SelectedWork'
 import { Services } from './components/Services'
 import { Faq } from './components/Faq'
@@ -71,6 +72,15 @@ function getRoute(pathname: string): Route {
   if (path === '/terms') return { page: 'terms' }
   if (path === '/thank-you') return { page: 'thankYou' }
   return { page: 'notFound' }
+}
+
+/** The skip link: moves keyboard focus to the page's <main>, past the navigation. */
+function skipToMain(e: MouseEvent<HTMLAnchorElement>) {
+  const main = document.querySelector('main')
+  if (!main) return
+  e.preventDefault()
+  main.setAttribute('tabindex', '-1')
+  main.focus()
 }
 
 export default function App({
@@ -176,6 +186,9 @@ export default function App({
       {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
       <Analytics />
       <Seo page={page} slug={slug} />
+      <a href="#main" className="skip-link" onClick={skipToMain}>
+        Skip to content
+      </a>
       <CustomCursor />
       <CustomScrollbar />
       <Nav
@@ -214,6 +227,7 @@ export default function App({
             <Hero onBooking={() => setModalOpen(true)} onSeeWork={() => navigateToPath('/work')} />
             <div className="heroSpacer" aria-hidden="true" />
             <ClientStrip />
+            <ComingSoon />
             <SelectedWork onNavigate={navigateToPath} />
             <Testimonials />
             <Services />

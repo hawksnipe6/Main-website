@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import styles from './MartandCaseStudy.module.css'
 import { Footer } from './Footer'
+import { ProjectPager } from './ProjectPager'
 import { MARTAND_PHOTOS as GALLERY } from '../data/projectImages'
 import { PixelArrow } from './PixelArrow'
 
@@ -68,6 +69,13 @@ function MartandDesktop({ onBack, onNavigate }: { onBack: () => void; onNavigate
   // loader until enough has buffered to scrub smoothly.
   const [loading, setLoading] = useState(true)
   const markReady = () => { videoReady.current = true; setLoading(false) }
+
+  // The video is not asked for until this component has mounted. Phones leave it for the
+  // mobile layout right after the first render, and a video tag with a source (in the first
+  // render or in the prerendered HTML) would otherwise start downloading the file first:
+  // about 17MB of mobile data, thrown away.
+  const [armed, setArmed] = useState(false)
+  useEffect(() => { setArmed(true) }, [])
 
   // Pick the scrub encode that matches the active theme, reacting to the toggle.
   const [isDark, setIsDark] = useState(
@@ -153,7 +161,7 @@ function MartandDesktop({ onBack, onNavigate }: { onBack: () => void; onNavigate
           <video
             key={videoSrc}
             ref={videoRef}
-            src={videoSrc}
+            src={armed ? videoSrc : undefined}
             className={styles.video}
             muted
             playsInline
@@ -334,6 +342,7 @@ function MartandReveal({ onNavigate }: { onNavigate?: (path: string) => void }) 
         </p>
       </section>
 
+      <ProjectPager slug="martand" onNavigate={onNavigate} flush />
       <Footer onNavigate={onNavigate} />
     </div>
   )

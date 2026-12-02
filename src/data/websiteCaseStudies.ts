@@ -48,6 +48,8 @@ export type WebsiteCaseStudy = {
   headline: string
   /** The client's own colours: the page wears them. */
   theme: { paper: string; ink: string; soft: string; deep: string; onDeep: string; accent: string }
+  /** Parts of the dark palette to set by hand; the rest is derived from `theme`. */
+  dark?: Partial<{ paper: string; ink: string; soft: string; deep: string; onDeep: string; accent: string }>
   /** A tall capture of the home page, shown on the laptop's screen. */
   hero: Shot
   statement: string

@@ -140,7 +140,7 @@ export function Nav({ page, onNavigateHome, onNavigateContact, onNavigate }: Nav
 
         <div className={styles.brand}>
           <a href="/" className={styles.logo} onClick={navigateHome} aria-label="Nocturnal home">
-            Nocturnal
+            <span className={styles.mark} aria-hidden="true" />
           </a>
         </div>
 

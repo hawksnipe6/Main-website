@@ -2,6 +2,14 @@
    the studio's. Sizes answer to both the width and the height of the window, so
    each scene fits on one screen. Nothing is set smaller than 14px. */
 .study {
+  /* The page's palette: the light set or the dark one, from <html data-theme>
+     (both are written on the element as --paper-l / --paper-d ...). */
+  --paper: var(--paper-l);
+  --ink: var(--ink-l);
+  --soft: var(--soft-l);
+  --deep: var(--deep-l);
+  --on-deep: var(--on-deep-l);
+  --brand: var(--brand-l);
   /* Backgrounds run edge to edge; text stays in the site's 1440px column. */
   --edge: max(calc(var(--gutter) + var(--site-padding)), calc((100vw - var(--max-width)) / 2 + var(--gutter) + var(--site-padding)));
   --screen: calc(100svh - 72px);
@@ -49,7 +57,7 @@
   font-family: 'Jacquarda Bastarda 9', var(--noc-font);
   font-size: 1.3em;
   line-height: 1;
-  opacity: 0.5;
+  opacity: 0.75;
 }
 
 /* ── Hero title ──────────────────────────────── */
@@ -209,7 +217,7 @@
 
 .facts dt {
   font-size: var(--t-small);
-  opacity: 0.64;
+  opacity: 0.8;
 }
 
 .facts dd {
@@ -444,7 +452,7 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--ink);
-  opacity: 0.55;
+  opacity: 0.8;
   transition: opacity 0.25s;
 }
 
@@ -769,7 +777,7 @@
   font-family: 'Jacquarda Bastarda 9', var(--noc-font);
   font-size: 0.8em;
   font-weight: 400;
-  opacity: 0.5;
+  opacity: 0.75;
 }
 
 .study .moves p {
@@ -814,7 +822,7 @@
   color: inherit;
   background: none;
   cursor: pointer;
-  opacity: 0.5;
+  opacity: 0.8;
   transition: opacity 0.25s ease, padding 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -908,7 +916,7 @@
 }
 
 .trust .label span {
-  opacity: 0.6;
+  opacity: 0.75;
 }
 
 .proofs {
@@ -935,7 +943,7 @@
 .where {
   font-family: 'Jacquarda Bastarda 9', var(--noc-font);
   font-size: 17px;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .proofs h3 {
@@ -974,7 +982,7 @@
 .score small {
   font-size: 0.45em;
   font-weight: 400;
-  opacity: 0.55;
+  opacity: 0.8;
 }
 
 .meter {
@@ -1015,7 +1023,7 @@
 .rubricN {
   font-family: 'Jacquarda Bastarda 9', var(--noc-font);
   font-size: 18px;
-  opacity: 0.5;
+  opacity: 0.75;
 }
 
 .rubric h3 {
@@ -1050,7 +1058,7 @@
 .study .method {
   margin-top: 20px;
   font-size: var(--t-small);
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 /* ── What changes from here ──────────────────── */
@@ -1078,7 +1086,7 @@
 .plan span {
   font-family: 'Jacquarda Bastarda 9', var(--noc-font);
   font-size: 22px;
-  opacity: 0.5;
+  opacity: 0.75;
 }
 
 .plan h3 {
@@ -1287,80 +1295,17 @@
 
 .study .legal {
   font-size: var(--t-small);
-  opacity: 0.68;
+  opacity: 0.8;
 }
 
-/* ── Next ────────────────────────────────────── */
-/* The next study, in its own colours: words on the left, its home page on an
-   iPad on the right, both whole and inside the page margins. */
-.next {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: center;
-  gap: 32px clamp(32px, 5vw, 80px);
-  box-sizing: border-box;
-  min-height: min(var(--screen), 760px);
-  padding: clamp(48px, 9svh, 96px) var(--edge);
-  color: var(--next-ink);
-  background: var(--next-paper);
-  text-decoration: none;
-}
-
-.nextText {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.nextLabel {
-  font-size: 15px;
-  font-weight: 500;
-  opacity: 0.7;
-}
-
-.nextText strong {
-  font-size: clamp(44px, min(6vw, 11svh), 96px);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-}
-
-.nextLine {
-  max-width: 28ch;
-  font-size: clamp(17px, 1.4vw, 21px);
-  line-height: 1.45;
-}
-
-.nextGo {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 12px 20px;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--next-paper);
-  background: var(--next-ink);
-  transition: gap 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.next:hover .nextGo,
-.next:focus-visible .nextGo {
-  gap: 20px;
-}
-
-/* Sized from the window's height too, so the whole iPad always fits. */
-.nextScreen {
-  display: block;
-  justify-self: end;
-  width: min(100%, calc((min(var(--screen), 760px) - 2 * clamp(48px, 9svh, 96px)) * 1.43));
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.next:hover .nextScreen {
-  transform: translateY(-6px) rotate(-0.6deg);
+/* The dark set of the page's palette. */
+:global(html[data-theme='dark']) .study {
+  --paper: var(--paper-d);
+  --ink: var(--ink-d);
+  --soft: var(--soft-d);
+  --deep: var(--deep-d);
+  --on-deep: var(--on-deep-d);
+  --brand: var(--brand-d);
 }
 
 /* ── Reveals ─────────────────────────────────── */
@@ -1557,15 +1502,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .next {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-  }
 
-  .nextScreen {
-    justify-self: stretch;
-    width: 100%;
-  }
 
   .closing {
     min-height: 0;
@@ -1610,10 +1547,6 @@
 
   .visit span,
   .bands li,
-  .nextScreen,
-  .nextGo {
-    transition: none;
-  }
 
   .reelTrack {
     scroll-snap-type: none;

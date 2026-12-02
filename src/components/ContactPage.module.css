@@ -110,6 +110,7 @@
 }
 
 .directLink {
+  position: relative;
   width: fit-content;
   font-size: 18px;
   font-weight: 500;
@@ -118,6 +119,13 @@
   text-decoration-color: var(--noc-grey-3);
   text-underline-offset: 4px;
   transition: text-decoration-color 0.2s;
+}
+
+/* Invisible hit area, so the link is easy to press without changing how it looks. */
+.directLink::before {
+  content: '';
+  position: absolute;
+  inset: -10px -6px;
 }
 
 .directLink:hover {

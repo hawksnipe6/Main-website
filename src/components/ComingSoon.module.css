@@ -1,0 +1,149 @@
+/* Coming soon: shown in both themes, but always as a dark environment (fixed dark colours,
+   not the theme tokens). A warm glow behind two huge words with the object standing between
+   them, after the Apple Pro hero. At rest the words glow softly; pointing at them lifts the
+   glow, on both words together. */
+.soon {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: clamp(56px, 9svh, 112px) calc(var(--gutter) + var(--site-padding)) clamp(56px, 9svh, 104px);
+  overflow: hidden;
+  text-align: center;
+  color: #f5f4f0;
+  background:
+    radial-gradient(54% 46% at 50% 52%, rgba(176, 112, 42, 0.5) 0%, rgba(100, 60, 20, 0.3) 44%, rgba(30, 18, 8, 0) 100%),
+    #0d0d0d;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 3vw, 56px);
+  height: clamp(480px, 76svh, 820px);
+}
+
+/* The letters keep a tight glow. Two copies of the word sit on their own layers behind it,
+   one with a wide halo and one with a bright bloom close in, and only their opacity changes
+   on hover, so the effect stays cheap. */
+.word {
+  position: relative;
+  isolation: isolate;
+  font-size: clamp(44px, 8vw, 150px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff6e8;
+  text-shadow: 0 0 18px rgba(255, 214, 160, 0.5);
+}
+
+.word::before,
+.word::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: transparent;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+/* The wide halo: soft at rest. */
+.word::before {
+  opacity: 0.32;
+  text-shadow:
+    0 0 60px rgba(255, 160, 70, 0.65),
+    0 0 140px rgba(255, 120, 30, 0.5),
+    0 0 260px rgba(255, 110, 20, 0.35);
+}
+
+/* The bright bloom close to the letters: off at rest. */
+.word::after {
+  opacity: 0;
+  text-shadow:
+    0 0 10px rgba(255, 238, 205, 0.95),
+    0 0 34px rgba(255, 205, 140, 0.85);
+}
+
+.word:hover::before,
+.word:hover::after {
+  opacity: 1;
+}
+
+/* Pointing at either word lights both. */
+.stage:has(.word:hover) .word::before,
+.stage:has(.word:hover) .word::after {
+  opacity: 1;
+}
+
+.word[data-side="left"] {
+  justify-self: end;
+}
+
+.word[data-side="right"] {
+  justify-self: start;
+}
+
+.pen {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+}
+
+/* The one line, set under the foot of the pen. */
+.caption {
+  margin-top: -8px;
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.4;
+  text-align: center;
+  color: rgba(245, 244, 240, 0.72);
+}
+
+/* Screens that cannot point keep a steady, brighter glow. */
+@media (hover: none) {
+  .word::before {
+    opacity: 0.85;
+  }
+
+  .word::after {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 720px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    justify-items: center;
+    gap: 0;
+    height: auto;
+  }
+
+  .word {
+    font-size: 19vw;
+  }
+
+  .word[data-side="left"],
+  .word[data-side="right"] {
+    justify-self: center;
+  }
+
+  .pen {
+    order: 3;
+    height: 440px;
+    margin-top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word::before,
+  .word::after {
+    transition: none;
+  }
+}

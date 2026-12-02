@@ -12,8 +12,16 @@ const BUILT: Client[] = [
   { name: 'Anaah', logo: '/logos/anaah-ink.webp', wordmark: true, width: 416, height: 120 },
 ]
 
+// A logo that already spells the name, shown on its own like the websites above.
+const STEX: Client = { name: 'STEX', logo: '/logos/stex-ink.webp', wordmark: true, width: 282, height: 77 }
+
+// Its logo is a small colour tile, so, like the testimonial logos, it sits beside the name.
+const LOWKEY_DOUGH: Client = { name: 'Lowkey Dough', logo: '/case-studies/lowkey-dough/logo.webp', width: 150, height: 150 }
+
 const CLIENTS: Client[] = [
   ...BUILT,
+  STEX,
+  LOWKEY_DOUGH,
   ...TESTIMONIALS.map((t) => ({ name: t.company, logo: t.logo, invertLogo: t.invertLogo })),
 ]
 

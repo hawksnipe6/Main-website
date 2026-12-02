@@ -493,3 +493,21 @@
       0 0 12px rgba(232, 97, 42, 0.08);
   }
 }
+
+/* Social links: the company logo, in the link colour, before its name. */
+.colLinks a.social {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.socialLogo {
+  display: inline-flex;
+  flex: none;
+}
+
+.socialLogo svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}

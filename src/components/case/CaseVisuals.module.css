@@ -1,0 +1,861 @@
+/* The research visuals: hairlines and type, drawn in the project palette (--paper, --ink,
+   --soft, --deep, --on-deep, --brand, --line, --muted, set on the page), so each one works
+   in both the light and the dark theme. Nothing here is smaller than 14px. */
+
+/* ── Effects ring ── */
+.effects {
+  position: relative;
+  width: min(100%, 640px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.effectsLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.effectsLines line {
+  stroke: var(--line);
+  stroke-width: 0.25;
+  stroke-dasharray: 0.8 1.2;
+}
+
+.effectsCore {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 30%;
+  aspect-ratio: 1;
+  border: 1px solid var(--brand);
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: color-mix(in srgb, var(--brand) 12%, var(--paper));
+}
+
+.effectsCore span {
+  padding: 0 8px;
+  font-size: clamp(14px, 1.5vw, 17px);
+  font-weight: 500;
+  text-align: center;
+}
+
+.effects ul {
+  list-style: none;
+}
+
+.effects li {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  max-width: 13ch;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  translate: -50% -50%;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+  background: var(--paper);
+}
+
+/* ── Scale ── */
+.scaleBar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.scaleBar i {
+  height: 2px;
+  background: linear-gradient(90deg, var(--line), var(--brand));
+}
+
+.scale ol {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 16px clamp(16px, 2.4vw, 32px);
+  margin-top: 22px;
+  list-style: none;
+}
+
+.scale li b {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--brand) calc(25% + var(--i) * 25%), var(--paper));
+  box-shadow: 0 0 0 1px var(--brand);
+}
+
+.scale h4 {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.scale p {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ── Matrix ── */
+.matrixWrap {
+  overflow-x: auto;
+  outline-offset: 4px;
+}
+
+.matrix {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+.matrix th,
+.matrix td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.matrix thead th {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.matrix tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 170px;
+  font-weight: 500;
+  background: var(--paper);
+}
+
+.matrix tr[data-ours] th,
+.matrix tr[data-ours] td {
+  background: color-mix(in srgb, var(--brand) 11%, var(--paper));
+  border-bottom-color: var(--brand);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.dots i[data-on] {
+  background: var(--brand);
+}
+
+.partial,
+.none {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.partial {
+  border: 1px dashed var(--muted);
+  color: var(--muted);
+}
+
+.none {
+  color: var(--muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* A hint under the comparison table where it has to scroll sideways. */
+.swipe {
+  display: none;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ── Empathy map ── */
+.empathy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.empathy section {
+  padding: clamp(18px, 2.4vw, 32px) clamp(0px, 1vw, 12px) clamp(18px, 2.4vw, 32px) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.empathy section:nth-child(even) {
+  padding-left: clamp(18px, 2.4vw, 32px);
+  border-left: 1px solid var(--line);
+}
+
+.empathy h4 {
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.empathy ul {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+
+.empathy li {
+  max-width: 34ch;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+/* ── Route ── */
+.route {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px clamp(24px, 4vw, 56px);
+}
+
+.route svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sea {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.islandA {
+  fill: color-mix(in srgb, #5f8f55 55%, var(--paper));
+}
+
+.islandB {
+  fill: color-mix(in srgb, #c9a46a 55%, var(--paper));
+}
+
+.line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lineGlow {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.18;
+}
+
+.station {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.stopLabel {
+  font-family: var(--noc-font);
+  font-size: 18px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.route dl {
+  display: grid;
+  gap: 22px;
+}
+
+.route dt {
+  font-size: clamp(24px, 2.4vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.route dd {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ── Flow ── */
+.flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 18px;
+  list-style: none;
+}
+
+.flow::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  right: 6%;
+  left: 6%;
+  height: 1px;
+  background: var(--line);
+}
+
+.flow li {
+  position: relative;
+}
+
+.flowN {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  background: var(--paper);
+}
+
+.flow h4 {
+  margin-top: 16px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.flow p {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ── Tiers ── */
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px clamp(16px, 2.4vw, 32px);
+  list-style: none;
+}
+
+.tiers > li {
+  padding-top: 16px;
+  border-top: 2px solid color-mix(in srgb, var(--brand) calc(100% - var(--i, 0) * 28%), var(--line));
+}
+
+.tiers > li > span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.tiers ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  list-style: none;
+}
+
+.tiers ul li {
+  font-size: clamp(18px, 1.7vw, 26px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+/* ── Cards ── */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 24px clamp(16px, 2.4vw, 32px);
+  list-style: none;
+}
+
+.cards li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.cards span {
+  font-size: 14px;
+  color: var(--brand);
+}
+
+.cards h4 {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.cards p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ── Tree ── */
+.treeEntry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+}
+
+.treeEntry li,
+.tree h4,
+.tree section li {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  background: var(--paper);
+}
+
+.treeEntry li:not(:last-child)::after {
+  content: "→";
+  margin-left: 14px;
+  color: var(--muted);
+}
+
+.treeEntry li:last-child {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 12%, var(--paper));
+}
+
+.treeBranches {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--brand);
+}
+
+.tree section {
+  position: relative;
+}
+
+.tree section::before {
+  content: "";
+  position: absolute;
+  top: -29px;
+  left: 22px;
+  width: 1px;
+  height: 29px;
+  background: var(--brand);
+}
+
+.tree h4 {
+  display: inline-block;
+  font-weight: 500;
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 12%, var(--paper));
+}
+
+.tree section ol {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0 22px;
+  padding-left: 16px;
+  border-left: 1px dashed var(--line);
+  list-style: none;
+}
+
+.tree section li {
+  justify-self: start;
+  border-radius: 10px;
+  line-height: 1.35;
+}
+
+/* ── Swatches ── */
+.swatches ul {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  max-width: calc(var(--count) * 230px);
+  gap: 12px;
+  list-style: none;
+}
+
+.swatches li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.swatches i {
+  display: block;
+  aspect-ratio: 1 / 1.1;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.swatches b {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.swatches code {
+  font-family: var(--noc-font);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.typeNote {
+  margin-top: 22px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.typeNote b {
+  margin-right: 8px;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ── Growth ── */
+.growth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 32px;
+}
+
+.growthBars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 18px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.growthBars > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.growthBars i {
+  display: block;
+  flex: 0 0 auto;
+  height: calc(var(--h) * 2.8px);
+  margin-top: 10px;
+  background: var(--brand);
+}
+
+.growthBars > div:first-child i {
+  opacity: 0.4;
+}
+
+.growthBars strong {
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.growthBars span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.growthRegions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.growthRegions dt {
+  font-size: clamp(28px, 2.8vw, 40px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.growthRegions dd {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ── Stats ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 24px;
+  list-style: none;
+}
+
+.stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.stats strong {
+  font-size: clamp(44px, 5vw, 76px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats span {
+  max-width: 24ch;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.statsSource {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ── Persona ── */
+.persona {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(20px, 2.4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.persona header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+}
+
+.avatarBg {
+  fill: var(--soft);
+}
+
+.avatarBody {
+  fill: color-mix(in srgb, var(--brand) 55%, var(--paper));
+}
+
+.avatarFace {
+  fill: #f0d4bd;
+  stroke: #2a2421;
+  stroke-width: 2;
+}
+
+.avatarHair,
+.avatarEye {
+  fill: #2a2421;
+}
+
+.avatarLine {
+  fill: none;
+  stroke: #2a2421;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.persona h4 {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.persona header p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.routine {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.story {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.lists {
+  display: grid;
+  gap: 18px;
+}
+
+.lists h5 {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.lists ul {
+  display: grid;
+  gap: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.lists li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* ── Phones and tablets ── */
+@media (max-width: 900px) {
+  .swipe {
+    display: block;
+  }
+
+  .effects {
+    aspect-ratio: auto;
+  }
+
+  .effectsLines {
+    display: none;
+  }
+
+  .effectsCore {
+    position: static;
+    width: 140px;
+    margin: 0 auto 20px;
+    translate: none;
+  }
+
+  .effects ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .effects li {
+    position: static;
+    max-width: none;
+    translate: none;
+  }
+
+  .scale ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .empathy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .empathy section:nth-child(even) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .route {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .route dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .flow::before {
+    top: 0;
+    bottom: 0;
+    left: 19px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+
+  .flow li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  .flow h4 {
+    grid-column: 2;
+    margin-top: 8px;
+  }
+
+  .flow p {
+    grid-column: 2;
+  }
+
+  .flowN {
+    grid-row: 1 / span 2;
+  }
+
+  .tiers,
+  .cards,
+  .treeBranches,
+  .growth {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .swatches ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tree section::before {
+    display: none;
+  }
+
+  .growthBars i {
+    height: calc(var(--h) * 1.8px);
+  }
+}
+
+@media (max-width: 480px) {
+  .scale ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

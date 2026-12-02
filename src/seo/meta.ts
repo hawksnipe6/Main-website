@@ -39,7 +39,7 @@ export const PAGE_META: Record<StaticPageKey, RouteMeta> = {
   work: {
     title: 'Work: Industrial, Website & UI/UX Design | Nocturnal',
     description:
-      'Selected Nocturnal projects across industrial design, medical product design, mobility UI/UX, EV charging systems, brand visuals, CGI, packaging, and product visualization.',
+      'Selected Nocturnal projects: industrial and medical product design, mobility UI/UX, EV charging, brand visuals, CGI, packaging and websites.',
     canonical: `${SITE_URL}/work`,
     image: `${SITE_URL}/og/work.png`,
     imageAlt: 'Nocturnal work — industrial design, UI/UX, and CGI portfolio',
@@ -63,7 +63,7 @@ export const PAGE_META: Record<StaticPageKey, RouteMeta> = {
     description:
       'A gallery of Nocturnal CAD visualisations and product render studies focused on material behaviour, lighting control, and object-led storytelling.',
     canonical: `${SITE_URL}/renders`,
-    image: `${SITE_URL}/renders/render-01.webp`,
+    image: `${SITE_URL}/og/renders.jpg`,
     imageAlt: 'CGI product render study by Nocturnal',
     ogType: 'website',
     outPath: 'dist/renders/index.html',
@@ -143,7 +143,7 @@ export function workMeta(slug: string): RouteMeta | undefined {
     title: `${work.seoTitle ?? work.title} | Nocturnal`,
     description: work.description,
     canonical: `${SITE_URL}/work/${slug}`,
-    image: `${SITE_URL}${work.image}`,
+    image: `${SITE_URL}/og/work/${slug}.jpg`,
     imageAlt: `${work.title} — Nocturnal project cover`,
     ogType: 'article',
     outPath: `dist/work/${slug}/index.html`,
@@ -155,7 +155,7 @@ export function blogMeta(slug: string): RouteMeta | undefined {
   const post = BLOG_POSTS.find((p) => p.slug === slug)
   if (!post) return undefined
   return {
-    title: `${post.title} | Nocturnal Journal`,
+    title: `${post.title} | Nocturnal`,
     description: post.description,
     canonical: `${SITE_URL}/blog/${slug}`,
     image: `${SITE_URL}/og/blog/${slug}.png`,

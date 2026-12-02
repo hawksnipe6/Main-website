@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react'
-import { WORK_SAMPLES } from '../data/workSamples'
-import { WEBSITE_CASE_STUDIES, type Moment, type ProcessStep, type WebsiteCaseStudy as Study } from '../data/websiteCaseStudies'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { type Moment, type ProcessStep, type WebsiteCaseStudy as Study } from '../data/websiteCaseStudies'
 import { IpadHero } from './IpadHero'
 import { Illustration, type IllustrationName } from './Illustration'
 import { SiteFloat } from './SiteFloat'
-import { IpadScreen } from './IpadScreen'
+import { ProjectPager } from './ProjectPager'
+import { darkOf, paletteVars } from '../lib/palette'
 import styles from './WebsiteCaseStudy.module.css'
 import { PixelArrow } from './PixelArrow'
 
@@ -724,22 +724,24 @@ export function WebsiteCaseStudy({
   onNavigate?: (path: string) => void
 }) {
   const rootRef = useRef<HTMLElement>(null)
+  const dark = useMemo(() => darkOf(study.theme, study.dark), [study.theme, study.dark])
 
   // Lets the stylesheets adjust page overflow (so things can stick on phones)
   // and keep the cursor visible over the client's colours.
   useEffect(() => {
     const root = document.documentElement
     root.dataset.caseStudy = ''
-    // The nav sits outside this page, so it reads the client's colours from here.
-    const { paper, ink } = study.theme
-    root.style.setProperty('--cs-paper', paper)
-    root.style.setProperty('--cs-ink', ink)
+    // The nav sits outside this page, so it reads the client's colours from here (both
+    // themes; the stylesheet picks one from <html data-theme>).
+    root.style.setProperty('--cs-paper-l', study.theme.paper)
+    root.style.setProperty('--cs-ink-l', study.theme.ink)
+    root.style.setProperty('--cs-paper-d', dark.paper)
+    root.style.setProperty('--cs-ink-d', dark.ink)
     return () => {
       delete root.dataset.caseStudy
-      root.style.removeProperty('--cs-paper')
-      root.style.removeProperty('--cs-ink')
+      for (const name of ['--cs-paper-l', '--cs-ink-l', '--cs-paper-d', '--cs-ink-d']) root.style.removeProperty(name)
     }
-  }, [study.theme])
+  }, [study.theme, dark])
 
   // Blocks marked data-reveal rise into place when first seen. They are only
   // hidden once this runs, so the page is complete without scripts.
@@ -761,27 +763,11 @@ export function WebsiteCaseStudy({
     return () => observer.disconnect()
   }, [study.slug])
 
-  const studies = WORK_SAMPLES.map((w) => WEBSITE_CASE_STUDIES[w.slug]).filter((s): s is Study => Boolean(s))
-  const next = studies[(studies.findIndex((s) => s.slug === study.slug) + 1) % studies.length]
-
-  const openNext = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || !onNavigate) return
-    e.preventDefault()
-    onNavigate(`/work/${next.slug}`)
-  }
-
   // Sections after the journey (03) number themselves in the order they appear.
   let sectionN = 3
   const nextN = () => ++sectionN
 
-  const colours = {
-    '--paper': study.theme.paper,
-    '--ink': study.theme.ink,
-    '--soft': study.theme.soft,
-    '--deep': study.theme.deep,
-    '--on-deep': study.theme.onDeep,
-    '--brand': study.theme.accent,
-  } as CSSProperties
+  const colours = paletteVars(study.theme, dark) as CSSProperties
 
   return (
     <article key={study.slug} ref={rootRef} className={styles.study} style={colours}>
@@ -843,28 +829,9 @@ export function WebsiteCaseStudy({
       <Closing study={study} n={nextN()} />
       <SiteFloat url={study.url} domain={study.domain} shot={study.hero} />
 
-      {next && next.slug !== study.slug && (
-        <a
-          className={styles.next}
-          href={`/work/${next.slug}`}
-          onClick={openNext}
-          data-float-stop=""
-          data-cursor-label="View"
-          style={{ '--next-paper': next.theme.paper, '--next-ink': next.theme.ink } as CSSProperties}
-        >
-          <span className={styles.nextText}>
-            <span className={styles.nextLabel}>Next website</span>
-            <strong>{next.client}</strong>
-            <span className={styles.nextLine}>{next.headline}</span>
-            <span className={styles.nextGo}>
-              View case study <PixelArrow dir="right" size={18} />
-            </span>
-          </span>
-          <span className={styles.nextScreen} aria-hidden="true">
-            <IpadScreen slug={next.slug} />
-          </span>
-        </a>
-      )}
+      <div data-float-stop="">
+        <ProjectPager slug={study.slug} onNavigate={onNavigate} />
+      </div>
     </article>
   )
 }

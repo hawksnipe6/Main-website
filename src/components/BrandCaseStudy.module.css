@@ -1,0 +1,31 @@
+/* The few things the brand case study needs beyond the product case-study stylesheet, which
+   it borrows for the page, the sections and the type. */
+
+/* The three posters side by side, each at no more than its own size. */
+.posters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 28px);
+  align-items: start;
+  max-width: calc(3 * 592px + 2 * 28px);
+}
+
+.logo {
+  display: block;
+  width: 150px;
+  height: 150px;
+  border-radius: 28px;
+}
+
+@media (max-width: 900px) {
+  .logo {
+    order: -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .posters {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 440px;
+  }
+}

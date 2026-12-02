@@ -197,7 +197,7 @@
 }
 
 .gcalTz {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--noc-grey-4);
 }
 
@@ -307,7 +307,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--noc-grey-4);
@@ -365,7 +365,7 @@
 }
 
 .slotsLabel {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;

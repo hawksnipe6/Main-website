@@ -45,6 +45,8 @@ export function ThemeToggle() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
+    // The browser's own chrome (the address bar on phones) follows the theme too.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0D0D0D' : '#F5F4F0')
     try {
       localStorage.setItem(STORAGE_KEY, dark ? 'dark' : 'light')
     } catch {

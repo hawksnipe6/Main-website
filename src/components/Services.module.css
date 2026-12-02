@@ -47,7 +47,11 @@
 .card:hover,
 .card:focus-visible {
   background: transparent;
-  outline: none;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--noc-accent);
+  outline-offset: 4px;
 }
 
 .title {
@@ -335,7 +339,7 @@
 }
 
 .processCardBody {
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.35;
   color: var(--noc-grey-5);
 }

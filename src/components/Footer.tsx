@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { startButtonClass, startButtonProps } from './StartButton'
 import styles from './Footer.module.css'
 import { PixelArrow } from './PixelArrow'
@@ -37,19 +37,11 @@ const SOCIAL_LINKS = [
   },
 ]
 
-type FooterLink = { label: string; href: string; navigate?: boolean; external?: boolean }
+type FooterLink = { label: string; href: string; navigate?: boolean; external?: boolean; icon?: ReactNode }
 
+// Three columns: what the studio does, how to reach it (careers included, since its dialog
+// opens from here), and where to follow it, each social link with its own logo.
 const FOOTER_COLS: { title: string; links: FooterLink[] }[] = [
-  {
-    title: 'Site',
-    links: [
-      { label: 'Home', href: '/', navigate: true },
-      { label: 'Work', href: '/work', navigate: true },
-      { label: 'Render Gallery', href: '/renders', navigate: true },
-      { label: 'Journal', href: '/blog', navigate: true },
-      { label: 'Contact', href: '/contact', navigate: true },
-    ],
-  },
   {
     title: 'Services',
     links: [
@@ -60,13 +52,16 @@ const FOOTER_COLS: { title: string; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: 'Connect',
+    title: 'Contact',
     links: [
-      ...SOCIAL_LINKS.map(({ label, href }) => ({ label, href, external: true })),
       { label: 'work@getnctrnl.com', href: 'mailto:work@getnctrnl.com' },
       { label: '+91 70454 21516', href: 'tel:+917045421516' },
       { label: 'Careers', href: 'careers' },
     ],
+  },
+  {
+    title: 'Follow',
+    links: SOCIAL_LINKS.map(({ label, href, icon }) => ({ label, href, icon, external: true })),
   },
 ]
 
@@ -150,7 +145,7 @@ export function Footer({ onNavigate }: { onNavigate?: (path: string) => void }) 
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Monthly notes: you@company.com"
+                      placeholder="Email for monthly notes"
                       aria-label="Email address for monthly notes"
                     />
                     <button type="submit" className={styles.subscribeButton} disabled={!validEmail || status === 'sending'}>
@@ -177,8 +172,9 @@ export function Footer({ onNavigate }: { onNavigate?: (path: string) => void }) 
                           {link.label}
                         </a>
                       ) : link.external ? (
-                        <a href={link.href} target="_blank" rel="noreferrer">
-                          {link.label} <span aria-hidden="true"><PixelArrow dir="up-right" size={18} /></span>
+                        <a href={link.href} target="_blank" rel="noreferrer" className={styles.social}>
+                          {link.icon && <span className={styles.socialLogo} aria-hidden="true">{link.icon}</span>}
+                          {link.label}
                         </a>
                       ) : (
                         <a href={link.href}>{link.label}</a>

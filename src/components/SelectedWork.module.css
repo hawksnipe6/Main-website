@@ -113,6 +113,7 @@
 }
 
 .all {
+  position: relative;
   display: inline-flex;
   gap: 10px;
   margin-top: clamp(48px, 7vh, 72px);
@@ -121,6 +122,13 @@
   font-size: var(--fs-body);
   font-weight: 500;
   color: var(--noc-white);
+}
+
+/* Invisible hit area, so the link is easy to press without changing how it looks. */
+.all::before {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
 }
 
 .all span {

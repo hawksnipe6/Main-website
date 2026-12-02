@@ -16,6 +16,15 @@ export type IllustrationName =
   | 'enquiry'
   | 'finishes'
   | 'phygital'
+  | 'spine'
+  | 'islands'
+  | 'pills'
+  | 'charger'
+  | 'speaker'
+  | 'binoculars'
+  | 'ear'
+  | 'icetray'
+  | 'plantbox'
 
 const INK = { stroke: 'var(--il-ink)', strokeWidth: 3, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' }
 
@@ -43,7 +52,7 @@ const Rays = ({ x, y, r = 22, angles = [-60, -90, -120] }: { x: number; y: numbe
 /** A framed picture: a box with a hill and a sun. */
 const Picture = ({ x, y, w, h, fill = 'var(--il-paper)' }: { x: number; y: number; w: number; h: number; fill?: string }) => (
   <g>
-    <rect x={x} y={y} width={w} height={h} rx={3} fill={fill} {...{ ...INK, fill }} />
+    <rect x={x} y={y} width={w} height={h} rx={3} {...{ ...INK, fill }} />
     <path d={`M${x + w * 0.14} ${y + h * 0.8} L${x + w * 0.42} ${y + h * 0.42} L${x + w * 0.62} ${y + h * 0.66} L${x + w * 0.74} ${y + h * 0.52} L${x + w * 0.9} ${y + h * 0.8}`} {...INK} />
     <circle cx={x + w * 0.74} cy={y + h * 0.3} r={Math.min(w, h) * 0.08} {...INK} />
   </g>
@@ -249,6 +258,145 @@ const DRAWINGS: Record<IllustrationName, ReactNode> = {
   ),
 
   // An object and a screen, joined: one team for both.
+  // A back with its spine, the strain glowing at the neck, a small device easing it.
+  spine: (
+    <>
+      <circle cx="200" cy="132" r="72" fill="var(--il-orange)" />
+      <path d="M78 300 C86 222 118 184 168 172 L176 128 L224 128 L232 172 C282 184 314 222 322 300 Z" {...{ ...INK, fill: 'var(--il-tan)' }} />
+      <circle cx="200" cy="84" r="36" {...{ ...INK, fill: 'var(--il-paper)' }} />
+      {[166, 186, 206, 226, 246, 266].map((y) => (
+        <rect key={y} x="189" y={y} width="22" height="13" rx="5" {...{ ...INK, fill: 'var(--il-paper)' }} />
+      ))}
+      <rect x="174" y="132" width="52" height="26" rx="13" {...{ ...INK, fill: 'var(--il-green)' }} />
+      <circle cx="200" cy="145" r="4" fill="var(--il-ink)" />
+      <path d="M238 134 q9 11 0 22 M250 126 q16 19 0 38" {...INK} />
+      <path d="M162 134 q-9 11 0 22 M150 126 q-16 19 0 38" {...INK} />
+    </>
+  ),
+
+  // Seven islands on one line, a pod gliding between them.
+  islands: (
+    <>
+      <circle cx="338" cy="62" r="30" fill="var(--il-orange)" />
+      <path d="M30 262 q20 -10 40 0 t40 0 t40 0 M220 278 q20 -10 40 0 t40 0 t40 0" {...INK} />
+      {[
+        [62, 118, 34, 22, 'var(--il-green)'],
+        [124, 146, 26, 16, 'var(--il-tan)'],
+        [172, 170, 20, 12, 'var(--il-green)'],
+        [210, 186, 16, 10, 'var(--il-tan)'],
+        [262, 198, 30, 18, 'var(--il-green)'],
+        [300, 222, 14, 9, 'var(--il-tan)'],
+        [346, 228, 40, 26, 'var(--il-green)'],
+      ].map(([cx, cy, rx, ry, c], i) => (
+        <ellipse key={i} cx={cx as number} cy={cy as number} rx={rx as number} ry={ry as number} {...{ ...INK, fill: c as string }} />
+      ))}
+      <path d="M62 118 C96 122 104 146 124 146 S158 168 172 170 S200 184 210 186 S246 196 262 198 S290 218 300 222 S330 228 346 228" {...INK} strokeDasharray="2 9" />
+      <rect x="222" y="178" width="34" height="14" rx="7" transform="rotate(14 239 185)" {...{ ...INK, fill: 'var(--il-blue)' }} />
+      <path d="M196 182 l-14 -4 M200 192 l-16 0" {...INK} />
+    </>
+  ),
+
+  // A capsule and a tablet meeting, checked.
+  pills: (
+    <>
+      <g transform="rotate(-32 150 170)">
+        <rect x="80" y="145" width="140" height="52" rx="26" {...{ ...INK, fill: 'var(--il-paper)' }} />
+        <path d="M150 145 h44 a26 26 0 0 1 0 52 h-44 Z" {...{ ...INK, fill: 'var(--il-orange)' }} />
+      </g>
+      <circle cx="262" cy="200" r="40" {...{ ...INK, fill: 'var(--il-tan)' }} />
+      <path d="M236 200 h52" {...INK} />
+      <path d="M196 196 q20 -10 34 2" {...INK} strokeDasharray="4 7" />
+      <circle cx="300" cy="90" r="34" {...{ ...INK, fill: 'var(--il-blue)' }} />
+      <path d="M286 90 l10 10 l18 -20" {...INK} />
+      <Rays x={300} y={90} r={40} angles={[-150, -110, -70]} />
+    </>
+  ),
+
+  // A plug, a cable and a house: charging where people live.
+  charger: (
+    <>
+      <path d="M210 250 V150 L280 96 L350 150 V250 Z" {...{ ...INK, fill: 'var(--il-paper)' }} />
+      <rect x="262" y="190" width="36" height="60" {...{ ...INK, fill: 'var(--il-tan)' }} />
+      <rect x="70" y="120" width="86" height="120" rx="24" {...{ ...INK, fill: 'var(--il-green)' }} />
+      <rect x="88" y="140" width="50" height="34" rx="8" {...{ ...INK, fill: 'var(--il-paper)' }} />
+      <path d="M104 152 l-6 10 h10 l-6 10" {...INK} />
+      <path d="M156 210 C190 210 180 268 226 268 L262 268" {...INK} />
+      <circle cx="113" cy="206" r="10" {...{ ...INK, fill: 'var(--il-orange)' }} />
+      <circle cx="330" cy="70" r="22" fill="var(--il-orange)" />
+    </>
+  ),
+
+  // A compact speaker with a screen and two dials.
+  speaker: (
+    <>
+      <rect x="70" y="110" width="260" height="130" rx="34" {...{ ...INK, fill: 'var(--il-tan)' }} />
+      <rect x="92" y="130" width="120" height="90" rx="18" {...{ ...INK, fill: 'var(--il-paper)' }} />
+      {[146, 162, 178, 194].map((y) => (
+        <path key={y} d={`M104 ${y} h96`} {...INK} strokeDasharray="2 6" />
+      ))}
+      <circle cx="252" cy="158" r="18" {...{ ...INK, fill: 'var(--il-paper)' }} />
+      <circle cx="296" cy="158" r="14" {...{ ...INK, fill: 'var(--il-orange)' }} />
+      <rect x="236" y="190" width="74" height="30" rx="8" {...{ ...INK, fill: 'var(--il-ink)' }} />
+      <rect x="54" y="150" width="16" height="40" rx="6" fill="var(--il-orange)" />
+      <path d="M346 140 q16 34 0 68 M362 126 q26 48 0 96" {...INK} />
+    </>
+  ),
+
+  // Binoculars, seen from the front.
+  binoculars: (
+    <>
+      <rect x="92" y="96" width="92" height="140" rx="38" {...{ ...INK, fill: 'var(--il-ink)' }} />
+      <rect x="216" y="96" width="92" height="140" rx="38" {...{ ...INK, fill: 'var(--il-ink)' }} />
+      <rect x="176" y="130" width="48" height="40" rx="10" {...{ ...INK, fill: 'var(--il-tan)' }} />
+      <circle cx="138" cy="186" r="34" {...{ ...INK, fill: 'var(--il-blue)' }} />
+      <circle cx="262" cy="186" r="34" {...{ ...INK, fill: 'var(--il-blue)' }} />
+      <circle cx="128" cy="176" r="8" fill="var(--il-paper)" />
+      <circle cx="252" cy="176" r="8" fill="var(--il-paper)" />
+      <circle cx="330" cy="70" r="24" fill="var(--il-orange)" />
+      <Rays x={200} y={96} r={12} angles={[-130, -90, -50]} />
+    </>
+  ),
+
+  // An ear, open, with sound arriving through the bone.
+  ear: (
+    <>
+      <path d="M150 90 C214 66 270 112 262 168 C256 212 226 222 222 250 C218 278 186 286 168 268" {...{ ...INK, fill: 'var(--il-tan)' }} />
+      <path d="M176 130 C204 120 228 140 222 166 C218 182 204 186 200 198" {...INK} />
+      <rect x="112" y="150" width="40" height="64" rx="18" {...{ ...INK, fill: 'var(--il-green)' }} />
+      <path d="M100 160 q-14 22 0 44 M86 148 q-24 34 0 68" {...INK} />
+      <path d="M152 182 C178 182 186 170 198 170" {...INK} strokeDasharray="3 6" />
+      <circle cx="320" cy="90" r="28" fill="var(--il-orange)" />
+    </>
+  ),
+
+  // An ice tray: a lid, a grid of cubes, a base.
+  icetray: (
+    <>
+      <rect x="70" y="190" width="260" height="60" rx="14" {...{ ...INK, fill: 'var(--il-blue)' }} />
+      <rect x="84" y="140" width="232" height="56" rx="10" {...{ ...INK, fill: 'var(--il-paper)' }} />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect key={i} x={98 + i * 36} y="152" width="26" height="32" rx="6" {...{ ...INK, fill: i % 2 ? 'var(--il-paper)' : 'var(--il-blue)' }} />
+      ))}
+      <rect x="70" y="86" width="260" height="38" rx="12" {...{ ...INK, fill: 'var(--il-paper)' }} strokeDasharray="0" opacity="0.9" />
+      <path d="M200 60 v20 M184 66 l8 12 M216 66 l-8 12" {...INK} />
+      <rect x="300" y="40" width="36" height="36" rx="8" transform="rotate(18 318 58)" {...{ ...INK, fill: 'var(--il-blue)' }} />
+    </>
+  ),
+
+  // A plant growing out of a cardboard box with a handle.
+  plantbox: (
+    <>
+      <path d="M120 150 H280 L300 260 H100 Z" {...{ ...INK, fill: 'var(--il-tan)' }} />
+      <path d="M120 150 L150 120 H250 L280 150" {...{ ...INK, fill: 'var(--il-tan)' }} />
+      <rect x="176" y="126" width="48" height="12" rx="6" {...{ ...INK, fill: 'var(--il-paper)' }} />
+      <path d="M200 150 V70" {...INK} />
+      <path d="M200 100 C170 96 150 74 152 52 C180 54 198 74 200 100 Z" {...{ ...INK, fill: 'var(--il-green)' }} />
+      <path d="M200 86 C228 80 246 58 244 38 C218 40 202 60 200 86 Z" {...{ ...INK, fill: 'var(--il-green)' }} />
+      <path d="M150 200 h40 M150 216 h28" {...INK} />
+      <circle cx="320" cy="70" r="24" fill="var(--il-orange)" />
+    </>
+  ),
+
   phygital: (
     <>
       <polygon points="90,120 150,92 210,120 150,148" fill="var(--il-tan)" />

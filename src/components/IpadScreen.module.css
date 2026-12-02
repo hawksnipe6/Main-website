@@ -24,6 +24,8 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  /* A soft grey until the picture arrives, instead of a flash of white. */
+  background: #e6e6ea;
 }
 
 .view img {

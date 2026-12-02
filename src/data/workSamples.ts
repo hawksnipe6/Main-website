@@ -52,6 +52,18 @@ const ALL_WORK_SAMPLES: WorkSample[] = [
     image: '/work-cover-anaah.webp',
   },
   {
+    slug: 'lowkey-dough',
+    seoTitle: 'Lowkey Dough Brand Identity and Posters',
+    title: 'Lowkey Dough',
+    category: 'Brand identity and poster design',
+    year: '2026',
+    format: 'Brand and posters',
+    description:
+      'A round, loud wordmark, one orange and three slang-heavy posters for Lowkey Dough, a cookie brand that takes its orders by direct message.',
+    href: '/work/lowkey-dough',
+    image: '/work-cover-lowkey-dough.webp',
+  },
+  {
     slug: 'pen-lounge',
     seoTitle: 'The Pen Lounge Website Design',
     title: 'The Pen Lounge',

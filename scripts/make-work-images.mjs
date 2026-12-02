@@ -36,7 +36,8 @@ const projects = [...data.matchAll(/slug: '([^']+)'[\s\S]*?image: '([^']+)'/g)]
 await mkdir(outDir, { recursive: true })
 let total = 0
 for (const { slug, source, position, pad } of projects) {
-  const input = await readFile(join(publicDir, source))
+  // Boards live in assets-src/ (not published); covers and everything else in public/.
+  const input = await readFile(source.startsWith('/work/') ? join(root, 'assets-src', source) : join(publicDir, source))
   const meta = await sharp(input).metadata()
   // Padding keeps the full source width; cropping takes the widest 101:79 area inside it.
   const width = Math.min(MAX_WIDTH, meta.width, pad ? meta.width : Math.round(meta.height * RATIO))
