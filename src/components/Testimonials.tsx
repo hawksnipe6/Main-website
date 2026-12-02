@@ -66,6 +66,8 @@ export function Testimonials() {
                     <img
                       src={testimonial.logo}
                       alt={testimonial.company}
+                      width={40}
+                      height={40}
                       className={testimonial.invertLogo ? styles.logoInverted : styles.logo}
                       draggable={false}
                       loading="lazy"

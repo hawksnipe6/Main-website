@@ -14,6 +14,12 @@
   transition: border-color 0.3s, background 0.3s;
 }
 
+.toggle::before {
+  content: '';
+  position: absolute;
+  inset: -7px -4px;
+}
+
 .toggle:hover {
   border-color: color-mix(in srgb, var(--noc-white) 34%, transparent);
   background: color-mix(in srgb, var(--noc-white) 9%, transparent);

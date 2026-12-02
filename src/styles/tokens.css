@@ -12,6 +12,7 @@
   /* Secondary — 10% accent (Nocturnal orange) */
   --noc-accent:        #E8612A;
   --noc-accent-subtle: rgba(232, 97, 42, 0.12);
+  --noc-accent-text:   #AD3E17; /* the orange, deep enough to read as small text */
 
   /* Nav blur bg — light */
   --noc-nav-bg: rgba(245, 244, 240, 0.92);
@@ -72,6 +73,7 @@
 
   --noc-accent:        #E8612A;
   --noc-accent-subtle: rgba(232, 97, 42, 0.12);
+  --noc-accent-text:   #E8612A;
 
   --noc-glass-bg:     rgba(255, 255, 255, 0.05);
   --noc-glass-bg-mid: rgba(255, 255, 255, 0.08);

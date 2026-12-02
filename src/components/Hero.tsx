@@ -22,7 +22,7 @@ export function Hero({ onBooking, onSeeWork }: { onBooking: () => void; onSeeWor
             identities, and the motion and CGI that launch them.
           </p>
           <div className={`${styles.actions} reveal reveal-d2`}>
-            <button {...startButtonProps} className={`${styles.btnPrimary} ${startButtonClass}`} onClick={onBooking}>Start a Project</button>
+            <button {...startButtonProps} data-hero-cta="" className={`${styles.btnPrimary} ${startButtonClass}`} onClick={onBooking}>Start a Project</button>
             {onSeeWork && (
               <button className={styles.btnGhost} onClick={onSeeWork}>See the work</button>
             )}

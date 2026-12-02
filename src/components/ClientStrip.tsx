@@ -4,12 +4,12 @@ import styles from './ClientStrip.module.css'
 // The people who have worked with the studio, sliding past under the hero.
 // Pointing at the strip pauses it.
 
-type Client = { name: string; logo?: string; invertLogo?: boolean; wordmark?: boolean }
+type Client = { name: string; logo?: string; invertLogo?: boolean; wordmark?: boolean; width?: number; height?: number }
 
 // Websites the studio built: their logo already carries the name, so it stands alone.
 const BUILT: Client[] = [
-  { name: 'LAVA CASA', logo: '/logos/lava-casa-ink.webp', wordmark: true },
-  { name: 'Anaah', logo: '/logos/anaah-ink.webp', wordmark: true },
+  { name: 'LAVA CASA', logo: '/logos/lava-casa-ink.webp', wordmark: true, width: 352, height: 120 },
+  { name: 'Anaah', logo: '/logos/anaah-ink.webp', wordmark: true, width: 416, height: 120 },
 ]
 
 const CLIENTS: Client[] = [
@@ -29,6 +29,8 @@ export function ClientStrip() {
                 <img
                   src={client.logo}
                   alt={client.wordmark ? client.name : ''}
+                  width={client.width ?? 30}
+                  height={client.height ?? 30}
                   className={client.wordmark ? styles.wordmark : client.invertLogo ? styles.inverted : undefined}
                   loading="lazy"
                   decoding="async"

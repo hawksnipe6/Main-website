@@ -136,9 +136,9 @@
 }
 
 .counter {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  color: var(--noc-grey-3);
+  color: var(--noc-grey-4);
   font-variant-numeric: tabular-nums;
 }
 

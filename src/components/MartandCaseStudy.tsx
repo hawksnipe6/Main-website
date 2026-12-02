@@ -137,7 +137,7 @@ function MartandDesktop({ onBack, onNavigate }: { onBack: () => void; onNavigate
   }, [])
 
   return (
-    <div ref={overlayRef} className={styles.overlay}>
+    <div ref={overlayRef} className={styles.overlay} data-nav-scroll="">
 
       {/* Solid backdrop behind the nav once the reveal scrolls in */}
       <div ref={navBgRef} className={styles.navBackdrop} aria-hidden="true" />
@@ -282,11 +282,25 @@ function MartandReveal({ onNavigate }: { onNavigate?: (path: string) => void }) 
         </div>
 
         <div className={styles.deviceText}>
-          <h2 className={styles.deviceHeading}>Available at The Pen Lounge</h2>
-          <h3 className={styles.blurbHeading}>A pen carved from devotion</h3>
+          <p className={styles.deviceKicker}>Available at The Pen Lounge</p>
+          <h2 className={styles.deviceHeading}>A pen carved from devotion</h2>
           <p className={styles.blurbBody}>
             The Khandoba Pen translates temple craft into an object you can hold every day. Every surface, from the Shikhara-inspired cap to the battle reliefs along the barrel, is drawn from the iconography of Lord Khandoba. It is part writing instrument, part keepsake, made for those who value story as much as form.
           </p>
+          <dl className={styles.penFacts}>
+            <div>
+              <dt>Material</dt>
+              <dd>Sterling silver</dd>
+            </div>
+            <div>
+              <dt>Inspired by</dt>
+              <dd>Lord Khandoba</dd>
+            </div>
+            <div>
+              <dt>Made for</dt>
+              <dd>The Pen Lounge</dd>
+            </div>
+          </dl>
           <a
             className={styles.penLink}
             href="https://thepenlounge.com/product/bespoke-martand-malhari-jejuri-heritage-limited-edition-fountain-pen/"
@@ -341,7 +355,7 @@ function MartandMobile({ onBack, onNavigate }: { onBack: () => void; onNavigate?
   }, [])
 
   return (
-    <div className={styles.overlay}>
+    <div className={styles.overlay} data-nav-scroll="">
       <button className={styles.backBtn} onClick={onBack} aria-label="Back to all work">
         <PixelArrow dir="left" size={18} />
         All work

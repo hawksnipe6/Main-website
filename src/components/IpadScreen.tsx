@@ -15,6 +15,8 @@ export function IpadScreen({ slug, className = '', alt = '' }: { slug: string; c
           <img
             src={site ? site.hero.src : `/work-index/${slug}.webp`}
             alt={alt}
+            width={site?.hero.width}
+            height={site?.hero.height}
             data-site={site ? '' : undefined}
             loading="lazy"
             decoding="async"

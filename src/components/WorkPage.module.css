@@ -251,9 +251,9 @@
 .tagOutline {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: 5px 10px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -261,7 +261,7 @@
 
 .tag {
   background: var(--noc-accent-subtle);
-  color: var(--noc-accent);
+  color: var(--noc-accent-text);
 }
 
 .tagOutline {
@@ -341,7 +341,7 @@
 
 .sectionLabel {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;

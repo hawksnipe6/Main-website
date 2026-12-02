@@ -62,6 +62,12 @@
   color: var(--noc-white);
 }
 
+.backBtn::before {
+  content: '';
+  position: absolute;
+  inset: -12px -10px;
+}
+
 /* ── Text segments (timeline-driven) ───── */
 .chaptersWrap {
   position: absolute;
@@ -257,46 +263,44 @@
   padding: 120px calc(var(--gutter, 0px) + var(--site-padding, 32px)) 0;
 }
 
-/* Device showcase: video left, text right */
+/* Device showcase: the video at a real phone's size, the words beside it. */
 .deviceBlock {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 1fr;
-  gap: 56px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 32px clamp(40px, 7vw, 112px);
   align-items: center;
   margin-bottom: 120px;
 }
 
 .deviceCard {
   position: relative;
-  border-radius: var(--radius);
+  height: min(76svh, 680px);
+  aspect-ratio: 9 / 16;
   overflow: hidden;
   border: 1px solid var(--noc-grey-2);
+  border-radius: 28px;
   background: #000;
-  aspect-ratio: 9 / 16;
-  max-height: 80vh;
-  margin: 0 auto;
-  width: 100%;
 }
 
 .deviceVideo {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  display: block;
+  object-fit: cover;
 }
 
 .muteBtn {
   position: absolute;
-  bottom: 16px;
-  right: 16px;
+  right: 14px;
+  bottom: 14px;
   z-index: 2;
-  width: 44px;
-  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--noc-glass-border);
+  border-radius: 999px;
   background: var(--noc-glass-bg);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -310,46 +314,76 @@
   transform: scale(1.05);
 }
 
-.deviceHeading {
-  font-size: clamp(24px, 2.6vw, 36px);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
-  color: var(--noc-white);
-  white-space: nowrap;
+.deviceText {
+  max-width: 560px;
 }
 
-/* Product blurb — now part of the device text column */
-.blurbHeading {
-  font-size: clamp(20px, 2vw, 28px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+.deviceKicker {
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: var(--noc-grey-4);
+  text-align: left;
+}
+
+.deviceHeading {
+  font-size: clamp(32px, 4vw, 56px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
   color: var(--noc-white);
-  margin-top: 24px;
-  margin-bottom: 16px;
+  text-wrap: balance;
 }
 
 .blurbBody {
-  font-size: clamp(15px, 1.4vw, 18px);
-  color: var(--noc-grey-5);
+  margin-top: 22px;
+  font-size: clamp(16px, 1.35vw, 19px);
   line-height: 1.65;
+  color: var(--noc-grey-5);
+  text-align: left;
+  hyphens: none;
+}
+
+/* Three plain facts, taken from the project. */
+.penFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  justify-content: start;
+  gap: 16px clamp(20px, 3vw, 40px);
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--noc-grey-2);
+}
+
+.penFacts dt {
+  font-size: 13px;
+  color: var(--noc-grey-4);
+}
+
+.penFacts dd {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--noc-white);
 }
 
 .penLink {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 24px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--noc-accent, #E8612A);
+  gap: 12px;
+  margin-top: 28px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--noc-black);
+  background: var(--noc-white);
   text-decoration: none;
-  transition: gap 0.2s ease, opacity 0.2s ease;
+  transition: gap 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.penLink:hover {
-  gap: 12px;
-  opacity: 0.85;
+.penLink:hover,
+.penLink:focus-visible {
+  gap: 18px;
 }
 
 /* Image gallery */
@@ -390,6 +424,37 @@
 }
 
 /* ── Mobile ────────────────────────────── */
+/* The page pads its content generously, so the two columns need a wide window. */
+@media (max-width: 1100px) {
+  /* One column: the words first, then the video at a phone's size. */
+  .deviceBlock {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    margin-bottom: 80px;
+  }
+
+  .deviceText {
+    order: -1;
+    max-width: 600px;
+  }
+
+  .penFacts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+
+  .penFacts dd {
+    font-size: 15px;
+  }
+
+  .deviceCard {
+    width: min(72%, 300px);
+    height: auto;
+    border-radius: 24px;
+  }
+
+}
+
 @media (max-width: 768px) {
   .chapterHeading {
     font-size: clamp(20px, 6vw, 36px);
@@ -405,31 +470,6 @@
 
   .reveal {
     padding-top: 80px;
-  }
-
-  /* Single-column stack: text above a smaller video */
-  .deviceBlock {
-    grid-template-columns: 1fr;
-    gap: 28px;
-    margin-bottom: 80px;
-  }
-
-  .deviceText {
-    order: -1;
-    text-align: center;
-  }
-
-  .deviceHeading {
-    white-space: normal;
-  }
-
-  .penLink {
-    margin-top: 20px;
-  }
-
-  .deviceCard {
-    width: min(78%, 320px);
-    max-height: 60vh;
   }
 
   /* No grid — single column of images */
