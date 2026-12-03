@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- A local 3D model checker. Start it with:  npm run model
+     It is only served by the dev server: the production build does not include this page. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Model check</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { height: 100%; overflow: hidden; background: #e9e8e4; color: #111; font: 14px/1.4 system-ui, sans-serif; }
+      body[data-dark] { background: #111; color: #eee; }
+      #stage { position: fixed; inset: 0; }
+      canvas { display: block; width: 100%; height: 100%; outline: none; }
+      .panel { position: fixed; z-index: 2; padding: 14px 16px; border-radius: 12px; background: rgba(255,255,255,.86); backdrop-filter: blur(10px); box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 12px 40px -16px rgba(0,0,0,.35); }
+      body[data-dark] .panel { background: rgba(30,30,30,.86); box-shadow: 0 1px 0 rgba(255,255,255,.08); }
+      #controls { top: 16px; left: 16px; width: 270px; display: grid; gap: 10px; }
+      #controls h1 { font-size: 15px; font-weight: 600; }
+      #controls p { font-size: 12px; opacity: .7; }
+      .row { display: flex; flex-wrap: wrap; gap: 6px; }
+      button, .btn { appearance: none; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; border-radius: 999px; padding: 7px 12px; font: inherit; cursor: pointer; }
+      button:hover, .btn:hover { border-color: currentColor; }
+      button[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
+      body[data-dark] button[aria-pressed="true"] { background: #eee; color: #111; border-color: #eee; }
+      #stats { left: 16px; bottom: 16px; min-width: 270px; font-variant-numeric: tabular-nums; }
+      #stats dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; }
+      #stats dt { opacity: .65; }
+      #stats dd { text-align: right; }
+      #status { right: 16px; top: 16px; max-width: 360px; display: none; }
+      #status[data-show] { display: block; }
+      #drop { position: fixed; inset: 0; z-index: 3; display: none; place-items: center; background: rgba(0,0,0,.55); color: #fff; font-size: 22px; }
+      #drop[data-show] { display: grid; }
+      #empty { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; opacity: .55; pointer-events: none; }
+      #empty[data-hide] { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="empty"><p>Drop a .glb or .gltf file here<br />or press "Open file"</p></div>
+
+    <div id="controls" class="panel">
+      <h1>Model check</h1>
+      <div class="row">
+        <label class="btn">Open file<input id="file" type="file" accept=".glb,.gltf,model/gltf-binary" hidden /></label>
+        <button id="reset" type="button">Reset view</button>
+      </div>
+      <div id="known" class="row" aria-label="Models in public/models"></div>
+      <div class="row">
+        <button id="wire" type="button" aria-pressed="false">Wireframe</button>
+        <button id="normals" type="button" aria-pressed="false">Normals</button>
+        <button id="spin" type="button" aria-pressed="true">Auto-rotate</button>
+        <button id="dark" type="button" aria-pressed="false">Dark</button>
+      </div>
+      <p>Drag to turn, scroll to zoom, right-drag or shift-drag to move. R resets, W is wireframe.</p>
+    </div>
+
+    <div id="stats" class="panel">
+      <dl>
+        <dt>File</dt><dd id="s-file">none</dd>
+        <dt>Size</dt><dd id="s-size">-</dd>
+        <dt>Triangles</dt><dd id="s-tris">-</dd>
+        <dt>Vertices</dt><dd id="s-verts">-</dd>
+        <dt>Meshes / materials</dt><dd id="s-meshes">-</dd>
+        <dt>Draw calls</dt><dd id="s-calls">-</dd>
+        <dt>Dimensions</dt><dd id="s-dim">-</dd>
+        <dt>Loaded in</dt><dd id="s-time">-</dd>
+        <dt>Frame rate</dt><dd id="s-fps">-</dd>
+      </dl>
+    </div>
+
+    <div id="status" class="panel" role="status"></div>
+    <div id="drop">Drop to open</div>
+
+    <script type="module" src="/tools/model-viewer.ts"></script>
+  </body>
+</html>

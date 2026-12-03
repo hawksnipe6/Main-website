@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import styles from './MartandCaseStudy.module.css'
 import { Footer } from './Footer'
 import { ProjectPager } from './ProjectPager'
+import { PenViewer } from './PenViewer'
 import { MARTAND_PHOTOS as GALLERY } from '../data/projectImages'
 import { PixelArrow } from './PixelArrow'
 
@@ -320,6 +321,8 @@ function MartandReveal({ onNavigate }: { onNavigate?: (path: string) => void }) 
           </a>
         </div>
       </section>
+
+      <PenViewer />
 
       <section className={styles.gallery}>
         {GALLERY.map((img, i) => (

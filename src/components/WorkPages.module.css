@@ -91,7 +91,10 @@
 }
 
 /* Outlined, so it doesn't compete with "Start a Project" below. */
-.foot button {
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   flex-shrink: 0;
   padding: 10px 15px;
   border: 1px solid var(--noc-white);

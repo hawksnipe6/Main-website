@@ -5,8 +5,8 @@ import styles from './WorkPages.module.css'
 import { PixelArrow } from './PixelArrow'
 
 // The /work page on phones and touch screens: one project to a screen, swiped through
-// vertically, newest first. Tapping a project slides in its images, to be swiped
-// sideways, with a button through to the case study.
+// vertically, newest first. Each has a "View project" link to its case study; tapping the
+// cover slides in the project's images instead, to be swiped sideways.
 
 const NAV_HEIGHT = 72
 
@@ -108,7 +108,6 @@ export function WorkPages({
     <div className={styles.pages}>
       {projects.map((project, i) => {
         const name = nameOf(project)
-        const count = showcaseImages(project.slug).length
         return (
           <section
             key={project.slug}
@@ -134,9 +133,17 @@ export function WorkPages({
 
             <div className={styles.foot}>
               <p>{project.description}</p>
-              <button type="button" onClick={openViewer(project)}>
-                {count} images <span aria-hidden="true"><PixelArrow dir="right" size={18} /></span>
-              </button>
+              <a
+                href={`/work/${project.slug}`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey) return // open in a new tab as usual
+                  e.preventDefault()
+                  returnTo = project.slug // coming back lands on this project again
+                  onNavigate(`/work/${project.slug}`)
+                }}
+              >
+                View project <span aria-hidden="true"><PixelArrow dir="right" size={18} /></span>
+              </a>
             </div>
           </section>
         )

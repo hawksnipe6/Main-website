@@ -17,7 +17,8 @@ const getMarkSrc = () =>
     ? '/N-dark.webp'
     : '/N-light.webp'
 
-export function LoadingScreen({ onComplete }: { onComplete: () => void }) {
+/** `onExit` fires as the screen starts to fade, `onComplete` once it is gone. */
+export function LoadingScreen({ onComplete, onExit }: { onComplete: () => void; onExit?: () => void }) {
   const [progress, setProgress] = useState(0)
   const [exiting, setExiting] = useState(false)
   const markSrc = getMarkSrc()
@@ -123,7 +124,10 @@ export function LoadingScreen({ onComplete }: { onComplete: () => void }) {
 
   // ── Fire ripple the moment exiting starts ────────────────
   useEffect(() => {
-    if (exiting) fireRef.current?.()
+    if (!exiting) return
+    fireRef.current?.()
+    onExit?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exiting])
 
   // ── Progress + exit timer ────────────────────────────────

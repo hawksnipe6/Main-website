@@ -263,12 +263,16 @@
   padding: 120px calc(var(--gutter, 0px) + var(--site-padding, 32px)) 0;
 }
 
-/* Device showcase: the video at a real phone's size, the words beside it. */
+/* Device showcase: the video at a real phone's size, the words beside it.
+   Sections in this column take no padding of their own: the global `section` rule pads a section out to
+   the page edge, and .reveal is already inside the page column, so that padding was added twice and
+   squeezed the words into a strip of a few letters. */
 .deviceBlock {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 32px clamp(40px, 7vw, 112px);
   align-items: center;
+  padding: 0;
   margin-bottom: 120px;
 }
 
@@ -391,6 +395,7 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 16px;
+  padding: 0; /* see .deviceBlock */
   margin-bottom: 100px;
 }
 
@@ -424,7 +429,7 @@
 }
 
 /* ── Mobile ────────────────────────────── */
-/* The page pads its content generously, so the two columns need a wide window. */
+/* The video card is a phone's width, so the words need room beside it; below this, one column. */
 @media (max-width: 1100px) {
   /* One column: the words first, then the video at a phone's size. */
   .deviceBlock {

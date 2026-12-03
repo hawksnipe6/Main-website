@@ -26,7 +26,7 @@ export function SelectedWork({ onNavigate }: { onNavigate: (path: string) => voi
       <div className="section-head">
         <p className="section-kicker">Selected work</p>
         <h2 id="selected-work-title" className="section-title reveal" data-glitch="">
-          Recent projects, from the website a customer browses to the object they hold.
+          Recent work, from websites to objects.
         </h2>
       </div>
 

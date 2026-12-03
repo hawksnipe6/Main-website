@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Project section concept (A24-style) — preview, not live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #F5F4F0;
+    --ink-dim: rgba(245, 244, 240, 0.56);
+    --ink-faint: rgba(245, 244, 240, 0.34);
+    --accent: #E8612A;
+    --font: 'Host Grotesk', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0D0D0D; }
+  body { font-family: var(--font); color: var(--ink); overflow-x: hidden; }
+
+  .previewBanner {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-align: center;
+    padding: 8px 16px;
+  }
+
+  /* ── Nav ── */
+  .nav {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 40px;
+  }
+  .nav .logo { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+  .nav .links { display: flex; gap: 32px; list-style: none; }
+  .nav .links a { color: var(--ink-dim); text-decoration: none; font-size: 13px; font-weight: 500; }
+  @media (max-width: 640px) { .nav .links { display: none; } }
+
+  /* ── Stage: full-bleed image layer, crossfades per hovered project ── */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 640px;
+    overflow: hidden;
+  }
+
+  .bgImg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 0.9s cubic-bezier(.16,1,.3,1), transform 6s linear;
+  }
+  .bgImg.is-active {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.9s cubic-bezier(.16,1,.3,1), transform 6s linear;
+  }
+
+  /* The "edited so white text stays visible" part: a directional scrim that's
+     always dark enough behind the title list, regardless of which photo is
+     showing, fading out toward the right so the image itself still reads. */
+  .scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(100deg, rgba(10,10,10,0.88) 0%, rgba(10,10,10,0.72) 30%, rgba(10,10,10,0.32) 55%, rgba(10,10,10,0.05) 78%),
+      linear-gradient(0deg, rgba(10,10,10,0.55) 0%, rgba(10,10,10,0) 22%, rgba(10,10,10,0) 78%, rgba(10,10,10,0.5) 100%);
+  }
+
+  /* ── Title list ── */
+  .list {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 0 0 48px;
+    max-width: 640px;
+  }
+
+  .row {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(245, 244, 240, 0.08);
+  }
+  .list .row:first-child { border-top: 1px solid rgba(245, 244, 240, 0.08); }
+
+  .row .inner { display: flex; align-items: baseline; gap: 18px; }
+
+  .row .index {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-faint);
+    width: 24px;
+    flex-shrink: 0;
+    transition: color 0.3s ease;
+  }
+
+  .row .title {
+    font-size: clamp(20px, 2.6vw, 34px);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink-faint);
+    transition: color 0.3s ease, transform 0.3s cubic-bezier(.16,1,.3,1);
+  }
+
+  .row .category {
+    display: block;
+    margin: 4px 0 0 42px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-faint);
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, opacity 0.35s ease;
+  }
+
+  .row:hover .index,
+  .row:focus-visible .index { color: var(--accent); }
+  .row:hover .title,
+  .row:focus-visible .title {
+    color: var(--ink);
+    transform: translateX(6px);
+  }
+  .row:hover .category,
+  .row:focus-visible .category {
+    max-height: 24px;
+    opacity: 1;
+  }
+
+  .kicker {
+    position: relative;
+    z-index: 2;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    padding: 0 0 20px 48px;
+    margin-top: -1px;
+  }
+
+  @media (max-width: 768px) {
+    .list { padding-left: 24px; max-width: none; }
+    .kicker { padding-left: 24px; }
+    .row .title { font-size: clamp(18px, 5vw, 24px); }
+    .row .category { margin-left: 42px; }
+  }
+
+  /* ── Explainer below the fold ── */
+  .note {
+    max-width: 640px;
+    margin: 64px auto;
+    padding: 0 24px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #888;
+  }
+  .note a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+  <div class="previewBanner">Concept preview only — not wired into getnctrnl.com</div>
+
+  <section class="stage" id="stage">
+    <img class="bgImg is-active" data-slug="martand" src="/work-cover-martand.jpg" alt="" />
+    <img class="bgImg" data-slug="alivio" src="/work-cover-alivio.png" alt="" />
+    <img class="bgImg" data-slug="audio-1" src="/work-cover-audio-1.png" alt="" />
+    <img class="bgImg" data-slug="armor" src="/work-cover-armor-custom.webp" alt="" />
+    <img class="bgImg" data-slug="osmo" src="/work-cover-osmo.jpg" alt="" />
+    <img class="bgImg" data-slug="bedizen" src="/work-cover-bedizen.png" alt="" />
+    <img class="bgImg" data-slug="ice-tray" src="/work-cover-ice-tray-custom.webp" alt="" />
+    <img class="bgImg" data-slug="sailfish" src="/work-cover-sailfish.png" alt="" />
+    <img class="bgImg" data-slug="medwise" src="/work-cover-medwise.png" alt="" />
+    <img class="bgImg" data-slug="palan" src="/work-cover-palan.png" alt="" />
+    <img class="bgImg" data-slug="ev-charging" src="/work-cover-ev-charging.jpg" alt="" />
+
+    <div class="scrim"></div>
+
+    <nav class="nav">
+      <span class="logo">Nocturnal</span>
+      <ul class="links"><li><a href="/">Home</a></li><li><a href="/contact">Contact</a></li></ul>
+    </nav>
+
+    <p class="kicker" style="padding-top:84px">Projects</p>
+    <div class="list" id="list">
+      <a class="row" data-slug="martand" href="/work/martand">
+        <span class="inner"><span class="index">01</span><span class="title">Martand</span></span>
+        <span class="category">Motion and animation</span>
+      </a>
+      <a class="row" data-slug="alivio" href="/work/alivio">
+        <span class="inner"><span class="index">02</span><span class="title">Alivio</span></span>
+        <span class="category">Medical product design</span>
+      </a>
+      <a class="row" data-slug="audio-1" href="/work/audio-1">
+        <span class="inner"><span class="index">03</span><span class="title">Audio 1</span></span>
+        <span class="category">Industrial design and interface detailing</span>
+      </a>
+      <a class="row" data-slug="armor" href="/work/armor">
+        <span class="inner"><span class="index">04</span><span class="title">Visual design for armor</span></span>
+        <span class="category">Brand visuals and campaign systems</span>
+      </a>
+      <a class="row" data-slug="osmo" href="/work/osmo">
+        <span class="inner"><span class="index">05</span><span class="title">Osmo Vision 1</span></span>
+        <span class="category">Ideation, prototyping, and product development</span>
+      </a>
+      <a class="row" data-slug="bedizen" href="/work/bedizen">
+        <span class="inner"><span class="index">06</span><span class="title">Bedizen</span></span>
+        <span class="category">Wearable product and UI system</span>
+      </a>
+      <a class="row" data-slug="ice-tray" href="/work/ice-tray">
+        <span class="inner"><span class="index">07</span><span class="title">Ice Tray</span></span>
+        <span class="category">Everyday product and usability study</span>
+      </a>
+      <a class="row" data-slug="sailfish" href="/work/sailfish">
+        <span class="inner"><span class="index">08</span><span class="title">Sailfish</span></span>
+        <span class="category">Mobility product interface</span>
+      </a>
+      <a class="row" data-slug="medwise" href="/work/medwise">
+        <span class="inner"><span class="index">09</span><span class="title">Medwise</span></span>
+        <span class="category">Healthcare interface and decision support</span>
+      </a>
+      <a class="row" data-slug="palan" href="/work/palan">
+        <span class="inner"><span class="index">10</span><span class="title">Palan</span></span>
+        <span class="category">Packaging and visual communication</span>
+      </a>
+      <a class="row" data-slug="ev-charging" href="/work/ev-charging">
+        <span class="inner"><span class="index">11</span><span class="title">EV Charging ecosystem</span></span>
+        <span class="category">Mobility service and system design</span>
+      </a>
+    </div>
+  </section>
+
+  <p class="note">
+    Hover (or tap, on touch) a title — the background crossfades to that
+    project's real cover image with a slow drift, the same images already used
+    on <code>/work</code>. The directional scrim on the left is what keeps the
+    white titles readable no matter which photo is active, without flattening
+    the image itself. Titles are real <code>&lt;a href="/work/&lt;slug&gt;"&gt;</code>
+    links to the actual case studies — clicking one leaves this preview and
+    goes to the real page. Built as a static file at
+    <code>public/preview/a24-project-section/</code>; nothing on the live site
+    changed.
+  </p>
+
+<script>
+  var stage = document.getElementById('stage');
+  var images = stage.querySelectorAll('.bgImg');
+  var rows = document.querySelectorAll('.row');
+
+  function activate(slug) {
+    images.forEach(function (img) {
+      img.classList.toggle('is-active', img.dataset.slug === slug);
+    });
+  }
+
+  rows.forEach(function (row) {
+    row.addEventListener('mouseenter', function () { activate(row.dataset.slug); });
+    row.addEventListener('focus', function () { activate(row.dataset.slug); });
+  });
+</script>
+</body>
+</html>
