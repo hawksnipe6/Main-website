@@ -64,7 +64,8 @@ export function Seo({ page, slug }: { page: StaticPageKey; slug?: string }) {
     setMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: meta.title })
     setMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: meta.description })
     setMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: meta.image })
-    setLink('canonical', meta.canonical)
+    if (page === 'notFound') document.head.querySelector('link[rel="canonical"]')?.remove()
+    else setLink('canonical', meta.canonical)
 
     // Entity graph (Organization/ProfessionalService/WebSite/Person) is emitted
     // once, statically, in index.html — not duplicated here at runtime.

@@ -288,6 +288,13 @@ const SAME_AS = [
   'https://www.instagram.com/designwithabeer/',
 ]
 
+// The studio's own profiles, listed on the organisation but not on the founder.
+const STUDIO_SAME_AS = [
+  'https://www.linkedin.com/company/getnctrnl',
+  'https://www.instagram.com/get.nctrnl/',
+  ...SAME_AS,
+]
+
 const BRAND_ALT_NAMES = ['Nocturnal', 'NDS', 'nctrnl', 'getnctrnl', 'Nocturnal Studio']
 
 const STUDIO_ADDRESS = {
@@ -323,7 +330,7 @@ export function organizationSchema() {
       'Industrial design', 'Product design', 'UI/UX design', 'Brand identity',
       '3D rendering', 'CGI', 'Motion design', 'Design systems', 'CAD', 'Product visualization',
     ],
-    sameAs: SAME_AS,
+    sameAs: STUDIO_SAME_AS,
     description:
       'Nocturnal Design Studio, also known as nctrnl, is a multidisciplinary design studio in Mumbai working across industrial design, UI/UX systems, brand and graphic design, motion, and CGI.',
   }
@@ -349,7 +356,7 @@ export function professionalServiceSchema() {
       'Product Visualization',
       'Design Systems',
     ],
-    sameAs: SAME_AS,
+    sameAs: STUDIO_SAME_AS,
     description:
       'Strategic design studio in Mumbai for startups, AI products, physical products, interface systems, and brand-led product companies.',
   }
@@ -359,8 +366,8 @@ export function websiteSchema() {
   return {
     '@type': 'WebSite',
     '@id': `${SITE_URL}/#website`,
-    name: 'Nocturnal Design Studio',
-    alternateName: [...BRAND_ALT_NAMES, 'nocturnal design studio'],
+    name: 'Nocturnal',
+    alternateName: ['Nocturnal Design Studio', 'nctrnl', 'getnctrnl', 'Nocturnal Studio', 'NDS'],
     url: SITE_URL,
     inLanguage: 'en',
     publisher: { '@id': `${SITE_URL}/#organization` },

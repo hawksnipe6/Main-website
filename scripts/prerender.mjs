@@ -58,10 +58,11 @@ function buildRoute(template, { page, slug, path }) {
     `<meta name="robots" content="${meta.robots ?? 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'}" />`
   )
 
+  // The 404 page names no canonical: it stands in for no real URL.
   html = replaceTag(
     html,
     /<link rel="canonical" href="[\s\S]*?" \/>/,
-    `<link rel="canonical" href="${meta.canonical}" />`
+    page === 'notFound' ? '' : `<link rel="canonical" href="${meta.canonical}" />`
   )
 
   html = replaceTag(

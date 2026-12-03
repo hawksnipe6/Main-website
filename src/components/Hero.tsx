@@ -12,7 +12,7 @@ export function Hero({ onBooking, onSeeWork }: { onBooking: () => void; onSeeWor
       <div className={styles.content}>
         <div className={styles.left}>
           <h1 className={`${styles.headline} reveal`}>
-            <span className={styles.line}>A strategic design team</span>
+            <span className={styles.line}>A strategic design team</span>{' '}
             <br />
             <span className={styles.line}>you can trust.</span>
           </h1>

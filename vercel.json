@@ -6,7 +6,10 @@
       "has": [{ "type": "host", "value": "www.getnctrnl.com" }],
       "destination": "https://getnctrnl.com/$1",
       "permanent": true
-    }
+    },
+    { "source": "/concepts", "destination": "/work", "permanent": true },
+    { "source": "/about", "destination": "/", "permanent": true },
+    { "source": "/pricing", "destination": "/contact", "permanent": true }
   ],
   "rewrites": [
     { "source": "/work", "destination": "/work/index.html" },
