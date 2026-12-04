@@ -1,147 +1,43 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import styles from './MartandCaseStudy.module.css'
 import { Footer } from './Footer'
 import { ProjectPager } from './ProjectPager'
-import { PenViewer } from './PenViewer'
+import { PenHero } from './PenHero'
 import { MARTAND_PHOTOS as GALLERY } from '../data/projectImages'
 import { PixelArrow } from './PixelArrow'
 
-// useLayoutEffect warns when it runs during SSR (it can't — there's no paint
-// to run before). Falling back to useEffect there is exactly what React's own
-// docs recommend, and is a no-op difference here since the server never
-// re-checks the viewport anyway.
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
-
-const FPS = 30      // matches the After Effects composition frame rate
-const FADE = 0.4    // seconds — opacity ease at each segment boundary
-
-// Text beats timed to the AE timeline (in seconds of video time).
-type Segment = { heading: string; body: string; in: number; out: number }
-const SEGMENTS: Segment[] = [
-  {
-    heading: 'Khandoba Pen',
-    body: '',
-    in: 20 / FPS, // frame 20
-    out: 5.0,
-  },
-  {
-    heading: 'The Cap',
-    body: 'The cap, inspired by the Shikhara of the temple, includes embossed patterns and flower ornamentation, along with Lord Khandoba and his sword as the clip.',
-    in: 8.0,
-    out: 14.0,
-  },
-  {
-    heading: 'The Barrel',
-    body: 'The barrel is ornamented with the divine battle between Khandoba, along with Mhalsa, and the demons Mani and Malla. This is the battle which gave him the name Malhari. On the other side, it also has the Deep Sthamb, meaning the pillar of light, a perfect symbol of reaching the light from the darkness.',
-    in: 15.0,
-    out: Infinity, // stays visible through the end
-  },
-]
-
-// Opacity for a segment at video time t, with a FADE-second ease in/out.
-function segmentOpacity(seg: Segment, t: number): number {
-  if (t < seg.in || t > seg.out) return 0
-  const fadeIn = Math.min(1, (t - seg.in) / FADE)
-  const fadeOut = seg.out === Infinity ? 1 : Math.min(1, (seg.out - t) / FADE)
-  return Math.max(0, Math.min(fadeIn, fadeOut))
-}
-
-
-// Theme-matched scrub encodes: the cream version is baked on #F5F4F0, the dark
-// version on #0D0D0D, so the letterbox matches the page background in each theme.
-const VIDEO_SRC_LIGHT = '/martand.mp4'
-const VIDEO_SRC_DARK = '/martand-dark.mp4'
-
 const MUTE_KEY = 'penlounge-device-muted'
 
-function MartandDesktop({ onBack, onNavigate }: { onBack: () => void; onNavigate?: (path: string) => void }) {
-  const overlayRef    = useRef<HTMLDivElement>(null)
-  const scrubRef      = useRef<HTMLDivElement>(null)
-  const videoRef      = useRef<HTMLVideoElement>(null)
-  const progressRef   = useRef<HTMLDivElement>(null)
-  const hintRef       = useRef<HTMLDivElement>(null)
-  const navBgRef      = useRef<HTMLDivElement>(null)
-  const rafRef        = useRef<number>(0)
-  const segRefs       = useRef<(HTMLDivElement | null)[]>([])
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
-  const videoReady    = useRef(false)
-
-  // Loading gate — the scrub video is large, so first-time visitors see a
-  // loader until enough has buffered to scrub smoothly.
-  const [loading, setLoading] = useState(true)
-  const markReady = () => { videoReady.current = true; setLoading(false) }
-
-  // The video is not asked for until this component has mounted. Phones leave it for the
-  // mobile layout right after the first render, and a video tag with a source (in the first
-  // render or in the prerendered HTML) would otherwise start downloading the file first:
-  // about 17MB of mobile data, thrown away.
-  const [armed, setArmed] = useState(false)
-  useEffect(() => { setArmed(true) }, [])
-
-  // Pick the scrub encode that matches the active theme, reacting to the toggle.
-  const [isDark, setIsDark] = useState(
-    () => typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark'
-  )
-  useEffect(() => {
-    const el = document.documentElement
-    const obs = new MutationObserver(() => setIsDark(el.getAttribute('data-theme') === 'dark'))
-    obs.observe(el, { attributes: true, attributeFilter: ['data-theme'] })
-    return () => obs.disconnect()
-  }, [])
-  const videoSrc = isDark ? VIDEO_SRC_DARK : VIDEO_SRC_LIGHT
-  // Reset the loader when the source swaps so scrubbing waits for the new clip.
-  useEffect(() => { videoReady.current = false; setLoading(true) }, [videoSrc])
+function MartandPage({ onBack, onNavigate }: { onBack: () => void; onNavigate?: (path: string) => void }) {
+  const overlayRef = useRef<HTMLDivElement>(null)
+  const progressRef = useRef<HTMLDivElement>(null)
+  const navBgRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
   }, [])
 
+  // The bar under the nav follows the whole page; the nav gets a solid backdrop once the pen's story is
+  // over and the rest of the page scrolls in beneath it.
   useEffect(() => {
-    const el    = overlayRef.current
-    const scrub = scrubRef.current
-    if (!el || !scrub) return
-
-    const getScrollMax = () => Math.max(0, el.scrollHeight - el.clientHeight)
-    const getScrubMax  = () => Math.max(1, scrub.offsetHeight - el.clientHeight)
-
-    const tick = () => {
-      // Native scroll position — no easing/lerp.
-      const pos = el.scrollTop
-
-      // Video progress is measured against the scrub section only, so the
-      // clip reaches its last frame exactly as the reveal scrolls in.
-      const scrubP = Math.max(0, Math.min(1, pos / getScrubMax()))
-      // Page progress spans the whole experience (scrub + reveal + footer).
-      const pageP = Math.max(0, Math.min(1, pos / getScrollMax()))
-
-      const v = videoRef.current
-      const dur = v?.duration || 0
-      if (v && dur && videoReady.current) {
-        v.currentTime = scrubP * dur
-      }
-
-      // Drive each text segment's opacity off the video timeline.
-      const t = scrubP * dur
-      for (let i = 0; i < SEGMENTS.length; i++) {
-        const node = segRefs.current[i]
-        if (node) node.style.opacity = String(segmentOpacity(SEGMENTS[i], t))
-      }
-
-      // Progress bar reflects overall page position.
+    const el = overlayRef.current
+    if (!el) return
+    const track = el.querySelector<HTMLElement>('[data-hero-track]')
+    const update = () => {
+      const pageP = clamp01(el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight))
+      const heroP = clamp01(el.scrollTop / Math.max(1, (track?.offsetHeight ?? 0) - el.clientHeight))
       if (progressRef.current) progressRef.current.style.width = `${pageP * 100}%`
-      // Scroll hint stays through the scrub, fades as the video completes.
-      if (hintRef.current)     hintRef.current.style.opacity   = scrubP < 0.92 ? '1' : '0'
-      // Nav gets a solid backdrop once the video is done and the reveal scrolls in.
-      if (navBgRef.current)    navBgRef.current.style.opacity   = scrubP > 0.98 ? '1' : '0'
-
-      rafRef.current = requestAnimationFrame(tick)
+      if (navBgRef.current) navBgRef.current.style.opacity = heroP > 0.985 ? '1' : '0'
     }
-
-    rafRef.current = requestAnimationFrame(tick)
-
+    el.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    update()
     return () => {
-      cancelAnimationFrame(rafRef.current)
+      el.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
     }
   }, [])
 
@@ -156,57 +52,8 @@ function MartandDesktop({ onBack, onNavigate }: { onBack: () => void; onNavigate
         <div ref={progressRef} className={styles.progressBar} />
       </div>
 
-      {/* ── Scrubbed timeline video ─────────────────────── */}
-      <div ref={scrubRef} className={styles.scrub}>
-        <div className={styles.sticky}>
-          <video
-            key={videoSrc}
-            ref={videoRef}
-            src={armed ? videoSrc : undefined}
-            className={styles.video}
-            muted
-            playsInline
-            preload="auto"
-            onLoadedMetadata={() => { videoReady.current = true }}
-            onLoadedData={markReady}
-            onCanPlay={markReady}
-          />
-
-          {loading && (
-            <div className={styles.loader} aria-live="polite">
-              <span className={styles.spinner} aria-hidden="true" />
-              <span className={styles.loaderText}>Loading experience</span>
-            </div>
-          )}
-
-          <button className={styles.backBtn} onClick={onBack} aria-label="Back to all work">
-            <PixelArrow dir="left" size={18} />
-            All work
-          </button>
-
-          <div className={styles.chaptersWrap}>
-            {SEGMENTS.map((seg, i) => (
-              <div
-                key={seg.heading}
-                ref={(node) => { segRefs.current[i] = node }}
-                className={styles.chapter}
-              >
-                {i === 0 ? (
-                  <h1 className={styles.chapterHeading}>{seg.heading}</h1>
-                ) : (
-                  <h2 className={styles.chapterHeading}>{seg.heading}</h2>
-                )}
-                {seg.body && <p className={styles.chapterBody}>{seg.body}</p>}
-              </div>
-            ))}
-          </div>
-
-          <div ref={hintRef} className={styles.scrollHint}>
-            <span>Scroll down</span>
-            <PixelArrow dir="down" size={18} />
-          </div>
-        </div>
-      </div>
+      {/* The pen, live, with the story of its design told as the page scrolls */}
+      <PenHero scrollerRef={overlayRef} onBack={onBack} />
 
       <MartandReveal onNavigate={onNavigate} />
     </div>
@@ -214,9 +61,7 @@ function MartandDesktop({ onBack, onNavigate }: { onBack: () => void; onNavigate
 }
 
 // ── Reveal: device showcase, blurb, gallery, disclaimer ───────────────────
-// Shared by both the desktop scrub experience and the mobile page below —
-// this section was already fully responsive, it just never reached mobile
-// visitors because of the old blanket "view on desktop" gate.
+// Responsive down to a phone: one column of words, the video at a phone's size, one column of photographs.
 function MartandReveal({ onNavigate }: { onNavigate?: (path: string) => void }) {
   const deviceRef = useRef<HTMLVideoElement>(null)
 
@@ -322,8 +167,6 @@ function MartandReveal({ onNavigate }: { onNavigate?: (path: string) => void }) 
         </div>
       </section>
 
-      <PenViewer />
-
       <section className={styles.gallery}>
         {GALLERY.map((img, i) => (
           <div key={img.src} className={styles.galleryItem}>
@@ -351,75 +194,7 @@ function MartandReveal({ onNavigate }: { onNavigate?: (path: string) => void }) 
   )
 }
 
-// ── Mobile: fast static hero (no 30MB scrub video) + the same reveal ──────
-// Reuses SEGMENTS' copy (the intro segment has no body — it's the desktop
-// title card only) paired with a real product photo per chapter.
-const MOBILE_CHAPTER_IMAGES: Record<string, { image: string; alt: string }> = {
-  'The Cap': { image: '/pen-lounge/1.webp', alt: 'Khandoba Pen cap detail, embossed with temple patterns' },
-  'The Barrel': { image: '/pen-lounge/5.webp', alt: 'Khandoba Pen barrel detail, showing the battle relief' },
-}
-const MOBILE_CHAPTERS = SEGMENTS.filter((seg) => seg.body).map((seg) => ({ ...seg, ...MOBILE_CHAPTER_IMAGES[seg.heading] }))
-
-function MartandMobile({ onBack, onNavigate }: { onBack: () => void; onNavigate?: (path: string) => void }) {
-  useEffect(() => {
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = '' }
-  }, [])
-
-  return (
-    <div className={styles.overlay} data-nav-scroll="">
-      <button className={styles.backBtn} onClick={onBack} aria-label="Back to all work">
-        <PixelArrow dir="left" size={18} />
-        All work
-      </button>
-
-      <div className={styles.mobileHero}>
-        <img
-          className={styles.mobileHeroImage}
-          src="/pen-lounge/4.webp"
-          alt="Khandoba Pen — sterling silver fountain pen"
-          decoding="async"
-        />
-        <div className={styles.mobileHeroText}>
-          <h1 className={styles.mobileHeroHeading}>Khandoba Pen</h1>
-        </div>
-      </div>
-
-      {MOBILE_CHAPTERS.map((seg) => (
-        <section key={seg.heading} className={styles.mobileChapter}>
-          <img
-            className={styles.mobileChapterImage}
-            src={seg.image}
-            alt={seg.alt}
-            loading="lazy"
-            decoding="async"
-          />
-          <h2 className={styles.mobileChapterHeading}>{seg.heading}</h2>
-          <p className={styles.mobileChapterBody}>{seg.body}</p>
-        </section>
-      ))}
-
-      <MartandReveal onNavigate={onNavigate} />
-    </div>
-  )
-}
-
+/** The Martand page, on every screen: the pen, live, with the story of its design told as the page scrolls, then the rest. */
 export function MartandCaseStudy(props: { onBack: () => void; onNavigate?: (path: string) => void }) {
-  // Theme-aware now: the scrub video has cream and dark encodes, so Martand
-  // follows the site theme like every other page.
-  // Mobile skips the 30MB scroll-scrubbed video entirely — it gets a fast,
-  // static version of the same story instead of a "view on desktop" wall.
-  //
-  // Starts false (Desktop) on every first render, server or client, so
-  // hydration always matches the prerendered HTML — a layout effect (fires
-  // before paint) then switches to Mobile if the viewport is actually narrow,
-  // so real mobile visitors still get it, without a hydration mismatch.
-  const [isMobile, setIsMobile] = useState(false)
-  useIsomorphicLayoutEffect(() => {
-    setIsMobile(window.matchMedia('(max-width: 768px)').matches)
-  }, [])
-
-  return isMobile
-    ? <MartandMobile {...props} />
-    : <MartandDesktop {...props} />
+  return <MartandPage {...props} />
 }

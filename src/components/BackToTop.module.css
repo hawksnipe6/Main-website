@@ -1,4 +1,8 @@
 .btn {
+  /* The colours it wears: the theme's own, unless the page behind it is the other kind (see below). */
+  --back-ink: var(--noc-white);
+  --back-line: var(--noc-grey-2);
+  --back-fill: var(--noc-glass-bg-mid, var(--noc-glass-bg));
   position: fixed;
   right: 24px;
   bottom: 24px;
@@ -9,19 +13,34 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  border: 1px solid var(--noc-grey-2);
-  background: var(--noc-glass-bg-mid, var(--noc-glass-bg));
+  border: 1px solid var(--back-line);
+  background: var(--back-fill);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  color: var(--noc-white);
+  color: var(--back-ink);
   cursor: pointer;
   opacity: 0;
   transform: translateY(12px);
   pointer-events: none;
   transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
               transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.2s,
-              color 0.2s;
+              border-color 0.25s,
+              background 0.25s,
+              color 0.25s;
+}
+
+/* On a dark section it wears the dark theme's colours, on a light one the light theme's, so the arrow and the
+   ring always show. The page sets data-surface from what is painted behind the button. */
+.btn[data-surface='dark'] {
+  --back-ink: #f5f4f0;
+  --back-line: rgba(245, 244, 240, 0.26);
+  --back-fill: rgba(255, 255, 255, 0.08);
+}
+
+.btn[data-surface='light'] {
+  --back-ink: #0d0d0d;
+  --back-line: #d0cfcb;
+  --back-fill: rgba(0, 0, 0, 0.06);
 }
 
 .visible {
@@ -31,8 +50,8 @@
 }
 
 .btn:hover {
-  border-color: var(--noc-accent);
-  color: var(--noc-accent);
+  --back-line: var(--noc-accent);
+  --back-ink: var(--noc-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

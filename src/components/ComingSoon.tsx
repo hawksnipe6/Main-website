@@ -7,7 +7,7 @@ import styles from './ComingSoon.module.css'
 
 export function ComingSoon() {
   return (
-    <section className={styles.soon} aria-labelledby="coming-soon-title">
+    <section className={styles.soon} aria-labelledby="coming-soon-title" data-cursor="light">
       <h2 id="coming-soon-title" className="sr-only">
         Coming soon
       </h2>

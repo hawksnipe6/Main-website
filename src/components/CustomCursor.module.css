@@ -54,7 +54,14 @@
   transform: translate(0, -50%);
 }
 
+/* Over a dark surface (a dark button, or a section that is dark in both themes) the square is white. */
+.light {
+  background: #fff;
+  border-color: #fff;
+}
+
 .hover.light {
+  background: transparent;
   border-color: #fff;
 }
 

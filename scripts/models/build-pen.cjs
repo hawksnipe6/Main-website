@@ -14,9 +14,14 @@
 //      need over 4 GB;
 //   4. has Blender (blender-pen.py) simplify each group to its share of the part's triangle budget,
 //      once for "desktop" and once for "lite";
-// then Blender joins the silver pieces into one mesh and the gold pieces into another, centres and scales
-// the pen, smooths the shading and exports one Draco-compressed GLB per variant with the two materials.
+// then Blender joins each part's silver pieces into one mesh and its gold pieces into another (named
+// "cap.silver", "cap.gold", "barrel.silver" and so on, so the page can tell the parts apart), centres and
+// scales the pen, smooths the shading, bakes ambient occlusion into the vertex colours (the carving reads as
+// carving instead of as a flat surface) and exports one Draco-compressed GLB per variant with the two metals.
 // Needs Node 18+ and Blender 4.2+ (built with 5.3). The five parts take roughly 20 to 40 minutes.
+//
+// Set PEN_WORK=<folder> to keep the simplified parts between runs: a second run skips every part already
+// simplified and only assembles, which takes a couple of minutes. Handy for changing the finish or the baking.
 // `require`-ing this file gives the helpers to the preview tool (see weld / describePieces below).
 const fs = require('fs')
 const os = require('os')
@@ -26,13 +31,15 @@ const { isGold } = require('./pen-finish.cjs')
 
 const MAX_GROUP = 1500000 // triangles per Blender run, unless a single piece is bigger than that
 
-// Triangle budgets per part: [desktop, lite]. Big carved parts get more, the thin sword clip less.
+// Triangle budgets per part: [desktop, lite]. Big carved parts get more, the thin sword clip less. The page
+// flies the camera in until a single figure fills the screen, so the desktop budgets are generous: about 2.1M
+// triangles in all, roughly 10 MB once compressed.
 const PARTS = [
-  { name: 'sword', file: '2 khandoba sword.stl', budget: [60000, 20000] },
-  { name: 'topi-bottom', file: '5 khandoba topi.stl', budget: [240000, 70000] },
-  { name: 'barrel', file: '4 khandoba barrel.stl', budget: [290000, 85000] },
-  { name: 'cap', file: '3 khandoba cap.stl', budget: [340000, 100000] },
-  { name: 'topi-top', file: '1 khandoba topi.stl', budget: [380000, 115000] },
+  { name: 'sword', file: '2 khandoba sword.stl', budget: [90000, 24000] },
+  { name: 'topi-bottom', file: '5 khandoba topi.stl', budget: [330000, 72000] },
+  { name: 'barrel', file: '4 khandoba barrel.stl', budget: [560000, 92000] },
+  { name: 'cap', file: '3 khandoba cap.stl', budget: [700000, 112000] },
+  { name: 'topi-top', file: '1 khandoba topi.stl', budget: [480000, 118000] },
 ]
 
 /** Reads a binary STL and merges identical corners. Returns shared vertices and triangles (no degenerate ones). */
@@ -173,7 +180,7 @@ function splitIntoGroups(mesh, part, work) {
       const name = `${part.name}-${metal}-${i}`
       const file = path.join(work, name + '.ply')
       writePly(file, mesh, triangles)
-      out.push({ name, file, metal, tris: g.tris })
+      out.push({ name, file, part: part.name, metal, tris: g.tris })
     })
   }
   return { groups: out, pieces: pieces.size, counts }
@@ -186,16 +193,29 @@ function main() {
   const SCRIPT = path.join(__dirname, 'blender-pen.py')
   const t0 = Date.now()
   const log = (...a) => console.log('PEN', ((Date.now() - t0) / 1000).toFixed(0).padStart(5) + 's', ...a)
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'pen-'))
+  // PEN_WORK keeps the simplified parts (and a manifest of them) so a later run can skip straight to assembling.
+  const keep = process.env.PEN_WORK
+  const work = keep ? path.resolve(keep) : fs.mkdtempSync(path.join(os.tmpdir(), 'pen-'))
+  fs.mkdirSync(work, { recursive: true })
   fs.mkdirSync(outDir, { recursive: true })
+  const manifestFile = path.join(work, 'manifest.json')
+  const manifest = keep && fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFile, 'utf8')) : { parts: {} }
+  // --factory-startup: nothing from the user's own Blender setup (add-ons that open ports, say) joins the run
   const blender = (args) => {
-    const r = spawnSync(BLENDER, ['-b', '--python', SCRIPT, '--', ...args], { stdio: 'inherit' })
+    const r = spawnSync(BLENDER, ['--factory-startup', '-b', '--python', SCRIPT, '--', ...args], { stdio: 'inherit' })
     if (r.status !== 0) throw new Error('Blender failed: ' + args.join(' '))
   }
+  const done = (g) => ['desktop', 'lite'].every((v) => fs.existsSync(path.join(work, `${g.name}-${v}.ply`)))
 
   try {
     const all = []
     for (const p of PARTS) {
+      const kept = manifest.parts[p.name]
+      if (kept && kept.every(done)) {
+        log(p.name, `already simplified (${kept.length} group(s)), skipping`)
+        all.push(...kept)
+        continue
+      }
       const mesh = weld(path.join(stlDir, p.file))
       const { groups, pieces, counts } = splitIntoGroups(mesh, p, work)
       log(p.name, `welded: ${mesh.read} triangles, ${mesh.nV} vertices, ${pieces} pieces; gold ${counts.gold} / silver ${counts.silver} triangles, ${groups.length} group(s)`)
@@ -206,14 +226,16 @@ function main() {
         all.push(g)
         log(g.name, 'simplified')
       }
+      manifest.parts[p.name] = groups.map(({ name, part, metal, tris }) => ({ name, part, metal, tris }))
+      if (keep) fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 1))
     }
     for (const variant of ['desktop', 'lite']) {
       const out = path.join(outDir, 'pen-' + variant + '.glb')
-      blender(['assemble', out, ...all.map((g) => `${g.metal}:${path.join(work, `${g.name}-${variant}.ply`)}`)])
+      blender(['assemble', out, ...all.map((g) => `${g.metal}:${g.part}:${path.join(work, `${g.name}-${variant}.ply`)}`)])
       log(variant, 'written', out, (fs.statSync(out).size / 1048576).toFixed(2) + ' MB')
     }
   } finally {
-    fs.rmSync(work, { recursive: true, force: true })
+    if (!keep) fs.rmSync(work, { recursive: true, force: true })
   }
   log('done')
 }

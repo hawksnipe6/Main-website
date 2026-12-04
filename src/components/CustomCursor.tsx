@@ -88,7 +88,7 @@ export function CustomCursor() {
     const over = (e: MouseEvent) => {
       const target = e.target as Element
       cursor.classList.toggle(styles.hover, !!target.closest('a, button'))
-      // Dark buttons ask for a white ring, or the ink ring would cut through their white label.
+      // Dark surfaces (dark buttons, and sections that are dark in both themes) ask for a white square, or the ink one would vanish.
       cursor.classList.toggle(styles.light, !!target.closest('[data-cursor="light"]'))
       // Some things ask for a word beside the square ("View", "Drag"). The last word stays
       // in place while it fades out.
