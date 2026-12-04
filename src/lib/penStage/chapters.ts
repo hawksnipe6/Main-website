@@ -175,5 +175,14 @@ export function poseAt(progress: number): Pose {
     const [from, to] = WINDOW[k]
     out[k] = a[k] + (b[k] - a[k]) * smootherstep((t - from) / (to - from))
   }
+  // Between two close-ups the camera does not slide along the pen at a macro distance: it eases back a little in
+  // the middle of the move, the way a camera operator would, so the travel reads as one arc and the pen stays legible.
+  // The further apart the two stops (along the pen, or around it), the more it gives.
+  if (Math.max(a.frame, b.frame) < 2.5) {
+    const arc = Math.sin(Math.PI * smootherstep(t))
+    const reach = Math.min(0.85, 0.42 * Math.abs(b.y - a.y) + 0.3 * Math.abs(b.yaw - a.yaw) / 180)
+    out.frame += arc * reach
+    out.dof *= 1 - 0.35 * arc * Math.min(1, reach / 0.5) // a little more in focus while it travels
+  }
   return out
 }

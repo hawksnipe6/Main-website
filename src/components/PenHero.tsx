@@ -37,6 +37,7 @@ export function PenHero({ scrollerRef, onBack }: { scrollerRef: RefObject<HTMLDi
   const stripRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<Stage | null>(null)
   const progressRef = useRef(0)
+  const paintRef = useRef<((p: number) => void) | null>(null)
   const chapterRefs = useRef<(HTMLElement | null)[]>([])
   const tickRefs = useRef<(HTMLLIElement | null)[]>([])
   const counterRef = useRef<HTMLSpanElement>(null)
@@ -54,7 +55,7 @@ export function PenHero({ scrollerRef, onBack }: { scrollerRef: RefObject<HTMLDi
 
     import('../lib/penStage/engine')
       .then(({ createStage }) =>
-        createStage({ host, band: bandRef.current, theme: theme(), lite: wantsLite(), reducedMotion, onProgress: setLoaded, isCancelled: () => cancelled })
+        createStage({ host, band: bandRef.current, theme: theme(), lite: wantsLite(), reducedMotion, onProgress: setLoaded, isCancelled: () => cancelled, onMove: (p) => paintRef.current?.(p) })
       )
       .then((s) => {
         if (!s) return
@@ -88,13 +89,25 @@ export function PenHero({ scrollerRef, onBack }: { scrollerRef: RefObject<HTMLDi
     let shown = -1
     const paint = (p: number) => {
       const u = chapterAt(p)
-      // each chapter's words are there while the camera rests on its part of the pen, and away while it travels
+      // each chapter's words are there while the camera rests on its part of the pen, and away while it travels.
+      // They follow the scroll: they rise in from below as the camera arrives and carry on upward as it leaves,
+      // one line after the other (the kicker, then the heading, then the body).
       CHAPTERS.forEach((_, i) => {
         const node = chapterRefs.current[i]
         if (!node) return
-        const vis = 1 - smoothstep(0.17, 0.33, Math.abs(u - i))
-        node.style.opacity = String(vis)
-        node.style.transform = `translate3d(0, ${(1 - vis) * 18}px, 0)`
+        const d = u - i // above 0 once the camera has passed this chapter
+        const away = Math.abs(d)
+        const lines = node.firstElementChild?.children
+        let any = 0
+        if (lines) for (let k = 0; k < lines.length; k++) {
+          const shift = (d > 0 ? 1 : -1) * k * 0.03 // in order on the way in and on the way out
+          const vis = 1 - smoothstep(0.17 + shift, 0.33 + shift, away)
+          any = Math.max(any, vis)
+          const line = lines[k] as HTMLElement
+          line.style.opacity = String(vis)
+          line.style.transform = vis >= 1 ? '' : `translate3d(0, ${(d > 0 ? -1 : 1) * (1 - vis) * 28}px, 0)`
+        }
+        node.style.opacity = any > 0 ? '1' : '0'
       })
       const current = Math.round(u)
       if (current !== shown) {
@@ -115,15 +128,18 @@ export function PenHero({ scrollerRef, onBack }: { scrollerRef: RefObject<HTMLDi
       const max = Math.max(1, track.offsetHeight - scroller.clientHeight)
       const p = clamp01(scroller.scrollTop / max)
       progressRef.current = p
-      stageRef.current?.setProgress(p)
-      paint(p)
+      // once the picture is running, the words follow the camera (see onMove); until then, and without it, the scroll
+      if (stageRef.current) stageRef.current.setProgress(p)
+      else paint(p)
     }
+    paintRef.current = paint
     const schedule = () => { if (!raf) raf = requestAnimationFrame(read) }
 
     scroller.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
     read()
     return () => {
+      paintRef.current = null
       cancelAnimationFrame(raf)
       scroller.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)

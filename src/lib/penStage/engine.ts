@@ -23,6 +23,8 @@ export type StageOptions = {
   band?: HTMLElement | null
   onProgress: (fraction: number) => void
   isCancelled: () => boolean
+  /** Where the camera is along the story (0 to 1) each time it moves, so the words can keep pace with it rather than with the scroll bar. */
+  onMove?: (progress: number) => void
 }
 
 export type Stage = {
@@ -271,6 +273,7 @@ export async function createStage(o: StageOptions): Promise<Stage | null> {
   const reduced = o.reducedMotion
   let progress = 0
   let progressVelocity = 0
+  let reported = -1
   let progressTarget = 0
   const OMEGA = reduced ? 16 : 7.5 // how stiffly the camera follows the scroll: it settles in about half a second
 
@@ -371,6 +374,12 @@ export async function createStage(o: StageOptions): Promise<Stage | null> {
     camera.position.addScaledVector(right, shift)
     target.addScaledVector(right, shift)
     camera.lookAt(target)
+    // a slight bank into sideways moves, from the speed at which the pen is crossing the frame; it is zero at rest
+    if (!still && !reduced && progressVelocity !== 0) {
+      const e = 0.002
+      const panRate = ((poseAt(Math.min(1, progress + e)).pan - poseAt(Math.max(0, progress - e)).pan) / (2 * e)) * progressVelocity
+      camera.rotateZ(rad(clamp(panRate * 1.6 + 2.5, 0, 5) - 2.5))
+    }
     camera.updateMatrixWorld()
 
     // the title
@@ -500,6 +509,10 @@ export async function createStage(o: StageOptions): Promise<Stage | null> {
     if (!moving) {
       progress = progressTarget
       progressVelocity = 0
+    }
+    if (progress !== reported) {
+      reported = progress
+      o.onMove?.(progress)
     }
 
     // how much the pen is still "at rest at the top": it turns by itself there and nowhere else
