@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { CAL_URL } from './CalBooking'
 import { useScrollNav } from '../hooks/useScrollNav'
 import { ThemeToggle } from './ThemeToggle'
-import { NavProjectsMenu } from './NavProjectsMenu'
 import { startButtonClass, startButtonProps } from './StartButton'
 import styles from './Nav.module.css'
 
-// The phone and tablet menu.
+// The bar is a menu button and the studio's name; everything else is in the menu that opens from the left.
 const DRAWER_LINKS: { label: string; path: string; page: string; section?: string }[] = [
   { label: 'Home', path: '/', page: 'home' },
   { label: 'Projects', path: '/work', page: 'work', section: 'Work' },
@@ -15,7 +15,7 @@ const DRAWER_LINKS: { label: string; path: string; page: string; section?: strin
 ]
 
 type NavProps = {
-  page: 'home' | 'work' | 'renders' | 'contact'
+  page: string
   onNavigateHome: () => void
   onNavigateContact: () => void
   onNavigate: (path: string) => void
@@ -61,9 +61,14 @@ export function Nav({ page, onNavigateHome, onNavigateContact, onNavigate }: Nav
     return () => { document.body.style.overflow = '' }
   }, [menuOpen])
 
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+
   const close = () => setMenuOpen(false)
-  // On the render gallery, phones and tablets keep the theme switch inside the menu.
-  const onGallery = page === 'renders'
 
   const navigateHome = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault()
@@ -83,60 +88,18 @@ export function Nav({ page, onNavigateHome, onNavigateContact, onNavigate }: Nav
     onNavigateContact()
   }
 
-  const navigateToSection = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
-    event.preventDefault()
-    close()
-    const section = document.querySelector(href)
-    if (!section) return
-    section.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    window.history.pushState(null, '', href)
-  }
-
   return (
     <>
-      <nav id="nav" className={`${styles.nav} ${menuOpen ? styles.navMenuOpen : ''} ${onGallery ? styles.onGallery : ''}`}>
-        {/* Phones and tablets: the menu button takes the links' place on the left. */}
+      <nav id="nav" className={`${styles.nav} ${menuOpen ? styles.navMenuOpen : ''}`}>
         <button
           className={`${styles.hamburger} ${menuOpen ? styles.hamburgerOpen : ''}`}
           onClick={() => setMenuOpen(o => !o)}
           aria-label="Toggle menu"
           aria-expanded={menuOpen}
+          aria-controls="nav-drawer"
         >
           <span /><span /><span />
         </button>
-
-        <ul className={styles.links}>
-          <li>
-            <a href="/" data-flicker="" onClick={navigateHome}
-              style={{ color: page === 'home' ? 'var(--noc-white)' : undefined }}>
-              Home
-            </a>
-          </li>
-          <li className={styles.linksItem}>
-            <NavProjectsMenu page={page} onSelect={(path) => { close(); onNavigate(path) }} />
-          </li>
-          <li>
-            <a
-              href="/blog"
-              data-flicker=""
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey) return
-                e.preventDefault()
-                close()
-                onNavigate('/blog')
-              }}
-              style={{ color: page === 'blog' ? 'var(--noc-white)' : undefined }}
-            >
-              Journal
-            </a>
-          </li>
-          <li>
-            <a href="/contact" data-flicker="" onClick={navigateContact}
-              style={{ color: page === 'contact' ? 'var(--noc-white)' : undefined }}>
-              Contact
-            </a>
-          </li>
-        </ul>
 
         <div className={styles.brand}>
           <a href="/" className={styles.logo} onClick={navigateHome} aria-label="Nocturnal home">
@@ -146,13 +109,15 @@ export function Nav({ page, onNavigateHome, onNavigateContact, onNavigate }: Nav
 
         <div className={styles.right}>
           <LocalTime />
-          <span className={styles.barToggle}>
-            <ThemeToggle />
-          </span>
+          <ThemeToggle />
+          <a className={styles.call} href={CAL_URL} target="_blank" rel="noopener noreferrer">
+            <span className="live-dot" aria-hidden="true" />
+            Schedule a Call
+          </a>
           <a
             {...startButtonProps}
             href="/contact"
-            className={`${styles.cta} ${styles.ctaDesktop} ${startButtonClass}`}
+            className={`${styles.cta} ${startButtonClass}`}
             onClick={navigateContact}
           >
             Start a Project
@@ -169,12 +134,7 @@ export function Nav({ page, onNavigateHome, onNavigateContact, onNavigate }: Nav
         onClick={close}
         aria-hidden="true"
       />
-      <div className={`${styles.drawer} ${menuOpen ? styles.drawerOpen : ''}`}>
-        {onGallery && (
-          <div className={styles.drawerToggle}>
-            <ThemeToggle />
-          </div>
-        )}
+      <div id="nav-drawer" className={`${styles.drawer} ${menuOpen ? styles.drawerOpen : ''}`} {...({ inert: menuOpen ? undefined : '' } as object)}>
         {/* One list of equal rows. The small tag shows which ones belong to "Work". */}
         <ul className={styles.drawerLinks}>
           {DRAWER_LINKS.map((item, i) => (
@@ -195,9 +155,15 @@ export function Nav({ page, onNavigateHome, onNavigateContact, onNavigate }: Nav
             </li>
           ))}
         </ul>
-        <a {...startButtonProps} href="/contact" className={`${styles.drawerCta} ${startButtonClass}`} onClick={navigateContact}>
-          Start a Project
-        </a>
+        <div className={styles.drawerFoot}>
+          <a className={styles.drawerCall} href={CAL_URL} target="_blank" rel="noopener noreferrer" onClick={close}>
+            <span className="live-dot" aria-hidden="true" />
+            Schedule a Call
+          </a>
+          <a {...startButtonProps} href="/contact" className={`${styles.drawerCta} ${startButtonClass}`} onClick={navigateContact}>
+            Start a Project
+          </a>
+        </div>
       </div>
     </>
   )

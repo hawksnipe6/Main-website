@@ -9,7 +9,7 @@
   padding: 0;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--noc-white) 16%, transparent);
-  background: color-mix(in srgb, var(--noc-white) 5%, transparent);
+  background: color-mix(in srgb, var(--noc-white) 5%, var(--noc-black)); /* solid: the page never shows through */
   cursor: pointer;
   transition: border-color 0.3s, background 0.3s;
 }
@@ -22,7 +22,7 @@
 
 .toggle:hover {
   border-color: color-mix(in srgb, var(--noc-white) 34%, transparent);
-  background: color-mix(in srgb, var(--noc-white) 9%, transparent);
+  background: color-mix(in srgb, var(--noc-white) 9%, var(--noc-black));
 }
 
 /* The two modes on the track. */

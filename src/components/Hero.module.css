@@ -71,6 +71,16 @@
   gap: 28px;
 }
 
+/* Whether the studio is taking work: the same green dot as the header's Schedule a Call. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 28px;
+  font-size: 14px;
+  color: var(--noc-grey-5);
+}
+
 .btnGhost {
   font-family: var(--noc-font);
   font-size: var(--fs-small);

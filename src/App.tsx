@@ -15,6 +15,7 @@ import { Testimonials } from './components/Testimonials'
 import { ClientStrip } from './components/ClientStrip'
 import { ComingSoon } from './components/ComingSoon'
 import { SelectedWork } from './components/SelectedWork'
+import { PulseFramework } from './components/PulseFramework'
 import { Services } from './components/Services'
 import { Faq } from './components/Faq'
 import { Seo } from './components/Seo'
@@ -229,6 +230,7 @@ export default function App({
             <ClientStrip />
             <ComingSoon />
             <SelectedWork onNavigate={navigateToPath} />
+            <PulseFramework />
             <Testimonials />
             <Services />
             <Faq />

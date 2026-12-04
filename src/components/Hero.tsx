@@ -27,6 +27,10 @@ export function Hero({ onBooking, onSeeWork }: { onBooking: () => void; onSeeWor
               <button className={styles.btnGhost} onClick={onSeeWork}>See the work</button>
             )}
           </div>
+          <p className={`${styles.status} reveal reveal-d3`}>
+            <span className="live-dot" aria-hidden="true" />
+            Open for new projects
+          </p>
         </div>
       </div>
     </section>

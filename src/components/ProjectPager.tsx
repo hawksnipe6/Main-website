@@ -24,25 +24,31 @@ export function ProjectPager({ slug, onNavigate, flush = false }: { slug: string
   }
 
   return (
-    <nav className={styles.pager} aria-label="More projects" data-flush={flush ? '' : undefined}>
-      <a className={`${styles.link} ${styles.prev}`} href={`/work/${prev.slug}`} onClick={(e) => go(e, `/work/${prev.slug}`)} data-cursor-label="View">
-        <span className={styles.label}>
-          <PixelArrow dir="left" size={18} /> Previous
-        </span>
-        <strong className={styles.name}>{shortName(prev.title)}</strong>
-        <span className={styles.meta}>
-          {prev.category} · {prev.year}
-        </span>
+    <div className={styles.end} data-flush={flush ? '' : undefined}>
+      <a className={styles.build} href="/contact" onClick={(e) => go(e, '/contact')}>
+        Build one like it
+        <PixelArrow dir="right" size={27} />
       </a>
-      <a className={`${styles.link} ${styles.next}`} href={`/work/${next.slug}`} onClick={(e) => go(e, `/work/${next.slug}`)} data-cursor-label="View">
-        <span className={styles.label}>
-          Next <PixelArrow dir="right" size={18} />
-        </span>
-        <strong className={styles.name}>{shortName(next.title)}</strong>
-        <span className={styles.meta}>
-          {next.category} · {next.year}
-        </span>
-      </a>
-    </nav>
+      <nav className={styles.pager} aria-label="More projects">
+        <a className={`${styles.link} ${styles.prev}`} href={`/work/${prev.slug}`} onClick={(e) => go(e, `/work/${prev.slug}`)} data-cursor-label="View">
+          <span className={styles.label}>
+            <PixelArrow dir="left" size={18} /> Previous
+          </span>
+          <strong className={styles.name}>{shortName(prev.title)}</strong>
+          <span className={styles.meta}>
+            {prev.category} · {prev.year}
+          </span>
+        </a>
+        <a className={`${styles.link} ${styles.next}`} href={`/work/${next.slug}`} onClick={(e) => go(e, `/work/${next.slug}`)} data-cursor-label="View">
+          <span className={styles.label}>
+            Next <PixelArrow dir="right" size={18} />
+          </span>
+          <strong className={styles.name}>{shortName(next.title)}</strong>
+          <span className={styles.meta}>
+            {next.category} · {next.year}
+          </span>
+        </a>
+      </nav>
+    </div>
   )
 }

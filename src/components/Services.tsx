@@ -151,7 +151,7 @@ export function Services() {
   return (
     <section id="services" className={styles.services}>
       <div className={`${styles.header} section-head`}>
-        <p className="section-kicker">Services</p>
+        <p className="section-kicker">03 / Services</p>
         <div>
           <h2 className="section-title reveal" data-glitch="">What you get</h2>
           <p className="section-body reveal reveal-d1">

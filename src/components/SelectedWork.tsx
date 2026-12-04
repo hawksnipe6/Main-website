@@ -24,7 +24,7 @@ export function SelectedWork({ onNavigate }: { onNavigate: (path: string) => voi
   return (
     <section id="selected-work" className={styles.section} aria-labelledby="selected-work-title">
       <div className="section-head">
-        <p className="section-kicker">Selected work</p>
+        <p className="section-kicker">01 / Selected work</p>
         <h2 id="selected-work-title" className="section-title reveal" data-glitch="">
           Recent work, from websites to objects.
         </h2>

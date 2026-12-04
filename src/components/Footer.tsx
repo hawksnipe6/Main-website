@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
+import { CAL_URL } from './CalBooking'
 import { startButtonClass, startButtonProps } from './StartButton'
 import styles from './Footer.module.css'
 import { PixelArrow } from './PixelArrow'
@@ -56,6 +57,8 @@ const FOOTER_COLS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: 'work@getnctrnl.com', href: 'mailto:work@getnctrnl.com' },
       { label: '+91 70454 21516', href: 'tel:+917045421516' },
+      { label: 'WhatsApp', href: 'https://wa.me/917045421516', external: true },
+      { label: 'Book a call', href: CAL_URL, external: true },
       { label: 'Careers', href: 'careers' },
     ],
   },
