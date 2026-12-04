@@ -290,11 +290,11 @@ export async function createStage(o: StageOptions): Promise<Stage | null> {
     awake = Math.max(awake, seconds)
   }
 
-  let bg = new THREE.Color()
+  const bg = new THREE.Color() // updated in place: the frame parameters hold this very object
   const haloColor = new THREE.Color()
   const readTheme = () => {
     const value = getComputedStyle(host).getPropertyValue('--noc-black').trim() || (theme === 'dark' ? '#0D0D0D' : '#F5F4F0')
-    bg = new THREE.Color(value)
+    bg.set(value)
     haloColor.copy(bg).lerp(new THREE.Color(theme === 'dark' ? '#303030' : '#ffffff'), theme === 'dark' ? 0.6 : 0.75)
     // the pen is lit the same on both themes; only the page behind it, and the glow that sits on that page, change
     scene.environmentIntensity = 0.9

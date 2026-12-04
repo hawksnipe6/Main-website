@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type MouseEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type ComponentType, type MouseEvent } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import { Nav } from './components/Nav'
 import { Hero } from './components/Hero'
@@ -20,7 +20,6 @@ import { Faq } from './components/Faq'
 import { Seo } from './components/Seo'
 import { PrivacyNotice } from './components/PrivacyNotice'
 import { blogPost } from './data/blogPosts'
-import { coverPage, revealPage, tilesWanted } from './lib/pageTiles'
 
 // Route-only bundles are
 // code-split so the home page's initial download doesn't include code only
@@ -84,12 +83,6 @@ function skipToMain(e: MouseEvent<HTMLAnchorElement>) {
   main.focus()
 }
 
-/** Reports once the route inside its Suspense boundary has loaded and is on screen. */
-function RouteReady({ onReady }: { onReady: () => void }) {
-  useEffect(() => { onReady() }, [onReady])
-  return null
-}
-
 export default function App({
   initialPath,
   initialLoading,
@@ -106,33 +99,6 @@ export default function App({
   const [path, setPath] = useState(() => initialPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/'))
   const [noticeVisible, setNoticeVisible] = useState(false)
 
-  // Changing page: tiles flip in over the page that is leaving, the route changes under them, and once
-  // the new page is on screen they flip away again (see lib/pageTiles).
-  const heading = useRef(path) // the page the visitor is on, or on the way to
-  const journey = useRef(0) // the latest move: an earlier one still covering the screen gives way to it
-  const arriving = useRef(false)
-
-  const showPage = useCallback(() => {
-    if (!arriving.current) return
-    arriving.current = false
-    requestAnimationFrame(() => { void revealPage() })
-  }, [])
-
-  const goTo = useCallback((nextPath: string, push: boolean) => {
-    const id = ++journey.current
-    heading.current = nextPath
-    const arrive = () => {
-      if (id !== journey.current) return
-      if (push && window.location.pathname !== nextPath) window.history.pushState(null, '', nextPath)
-      setPath(nextPath)
-      window.scrollTo({ top: 0, behavior: 'auto' })
-      arriving.current = true
-      window.setTimeout(showPage, 2500) // in case the page never says it is ready
-    }
-    if (tilesWanted()) void coverPage().then(arrive)
-    else arrive()
-  }, [showPage])
-
   const WorkIndex = routeComponents?.WorkIndex ?? (LazyWorkIndex as ComponentType<any>)
   const RenderGallery = routeComponents?.RenderGallery ?? (LazyRenderGallery as ComponentType<any>)
   const WorkPage = routeComponents?.WorkPage ?? (LazyWorkPage as ComponentType<any>)
@@ -143,12 +109,6 @@ export default function App({
   const ThankYouPage = routeComponents?.ThankYouPage ?? (LazyThankYouPage as ComponentType<any>)
   const BlogIndex = routeComponents?.BlogIndex ?? (LazyBlogIndex as ComponentType<any>)
   const BlogPost = routeComponents?.BlogPost ?? (LazyBlogPost as ComponentType<any>)
-
-  // The loading screen is the first cover: the tiles lie under it, and flip away as it fades out.
-  useEffect(() => {
-    if (loading && tilesWanted()) void coverPage(true)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   useEffect(() => {
     document.body.style.overflow = loading ? 'hidden' : ''
@@ -174,13 +134,10 @@ export default function App({
   }
 
   useEffect(() => {
-    const handlePopState = () => {
-      const next = window.location.pathname
-      if (next !== heading.current) goTo(next, false) // a back or forward between pages; a change of #hash is not one
-    }
+    const handlePopState = () => setPath(window.location.pathname)
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
-  }, [goTo])
+  }, [])
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -215,18 +172,18 @@ export default function App({
   }, [path])
 
   const navigateToPath = (nextPath: string) => {
-    if (nextPath === heading.current) {
-      requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }))
-      return
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, '', nextPath)
+      setPath(nextPath)
     }
-    goTo(nextPath, true)
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }))
   }
 
   const { page, slug } = getRoute(path)
 
   return (
     <>
-      {loading && <LoadingScreen onExit={() => { void revealPage() }} onComplete={() => setLoading(false)} />}
+      {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
       <Analytics />
       <Seo page={page} slug={slug} />
       <a href="#main" className="skip-link" onClick={skipToMain}>
@@ -277,7 +234,6 @@ export default function App({
             <Faq />
           </main>
         )}
-        <RouteReady key={path} onReady={showPage} />
       </Suspense>
       {/* The render gallery is a full-screen canvas: the wheel pans it, so there is nothing to scroll to. */}
       {page !== 'renders' && <Footer onNavigate={navigateToPath} />}

@@ -111,14 +111,6 @@ export const CHAPTERS: Chapter[] = [
     pose: pose({ y: -0.95, frame: 1.65, fov: 20, yaw: 330, az: -6, el: 3, pan: 0.17, light: 30, dof: 0.55 }),
   },
   {
-    id: 'malhari',
-    label: 'Malhari',
-    heading: 'Malhari',
-    body: 'The slaying of Mani and Malla is the battle which gave him the name Malhari.',
-    side: 'right',
-    pose: pose({ y: -1.3, frame: 0.95, fov: 17, yaw: 380, az: 6, el: 9, pan: -0.17, light: -15, dof: 0.7 }),
-  },
-  {
     id: 'sthamb',
     label: 'Deep Sthamb',
     heading: 'Deep Sthamb',

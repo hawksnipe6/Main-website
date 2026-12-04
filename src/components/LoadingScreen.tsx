@@ -11,8 +11,7 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-/** `onExit` fires as the screen starts to fade, `onComplete` once it is gone. */
-export function LoadingScreen({ onComplete, onExit }: { onComplete: () => void; onExit?: () => void }) {
+export function LoadingScreen({ onComplete }: { onComplete: () => void }) {
   const [progress, setProgress] = useState(0)
   const [exiting, setExiting] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -117,10 +116,7 @@ export function LoadingScreen({ onComplete, onExit }: { onComplete: () => void; 
 
   // ── Fire ripple the moment exiting starts ────────────────
   useEffect(() => {
-    if (!exiting) return
-    fireRef.current?.()
-    onExit?.()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (exiting) fireRef.current?.()
   }, [exiting])
 
   // ── Progress + exit timer ────────────────────────────────
