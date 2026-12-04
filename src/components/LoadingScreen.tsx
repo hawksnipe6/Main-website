@@ -11,17 +11,10 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-const getMarkSrc = () =>
-  (typeof document !== 'undefined' &&
-  document.documentElement.getAttribute('data-theme') === 'light')
-    ? '/N-dark.webp'
-    : '/N-light.webp'
-
 /** `onExit` fires as the screen starts to fade, `onComplete` once it is gone. */
 export function LoadingScreen({ onComplete, onExit }: { onComplete: () => void; onExit?: () => void }) {
   const [progress, setProgress] = useState(0)
   const [exiting, setExiting] = useState(false)
-  const markSrc = getMarkSrc()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const fireRef = useRef<(() => void) | null>(null)
 
@@ -172,7 +165,7 @@ export function LoadingScreen({ onComplete, onExit }: { onComplete: () => void; 
     <div className={`${styles.loader} ${exiting ? styles.exiting : ''}`} role="status" aria-live="polite">
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
       <div className={styles.content}>
-        <img src={markSrc} alt="Nocturnal" className={styles.mark} />
+        <div className={styles.mark} role="img" aria-label="Nocturnal">NOCTURNAL</div>
         <div className={styles.track} aria-hidden="true">
           <div className={styles.fill} style={{ width: `${progress}%` }} />
         </div>

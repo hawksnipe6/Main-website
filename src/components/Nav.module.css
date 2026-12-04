@@ -61,7 +61,7 @@
 }
 
 /* The logo on its own, centred in the bar on the same line as the links, clock and buttons.
-   The link is a 44px box so it is easy to hit; the mark inside it draws in the page colour. */
+   The link is a 44px-high box so it is easy to hit; the wordmark inside it draws in the page colour. */
 .logo {
   display: inline-flex;
   align-items: center;
@@ -390,16 +390,26 @@ button.drawerCta {
   border: none;
 }
 
-/* The N mark. It is drawn from the logo file (N-mark.svg, the logo at full opacity) as a mask
-   in the wordmark's own colour, so it follows the theme. The mark is 11 by 9 blocks, so a
-   whole number of screen pixels per block (--mark-block) keeps its edges sharp. */
-.mark {
+/* The logo is the studio's name, set in capitals. Letter-spacing adds space after the last letter too, so the
+   same amount comes off the right to keep the word centred in the bar. */
+.wordmark {
   display: block;
   flex: none;
-  width: calc(var(--mark-block, 3px) * 11);
-  height: calc(var(--mark-block, 3px) * 9);
-  background: currentColor;
-  -webkit-mask: url("/N-mark.svg") center / contain no-repeat;
-  mask: url("/N-mark.svg") center / contain no-repeat;
+  font-family: var(--noc-font);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  margin-right: -0.24em;
+  white-space: nowrap;
+  color: currentColor;
   pointer-events: none;
+}
+
+@media (max-width: 420px) {
+  .wordmark {
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    margin-right: -0.2em;
+  }
 }

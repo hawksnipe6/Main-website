@@ -32,9 +32,14 @@
 }
 
 .mark {
-  width: 54px;
-  height: 54px;
-  object-fit: contain;
+  font-family: var(--noc-font);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  margin-right: -0.24em; /* the spacing after the last letter, taken back so the word is centred */
+  white-space: nowrap;
+  color: var(--noc-white);
   opacity: 0;
   animation: markIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
