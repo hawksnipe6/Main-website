@@ -135,7 +135,7 @@ export function PenHero({ scrollerRef, onBack }: { scrollerRef: RefObject<HTMLDi
   return (
     <div ref={trackRef} className={styles.track} data-hero-track="" style={{ '--track-screens': TRACK_SCREENS } as CSSProperties}>
       <div className={styles.stage}>
-        <div ref={hostRef} className={styles.host} data-cursor-label={ready ? 'Drag' : undefined} />
+        <div ref={hostRef} className={styles.host} data-cursor-label={ready ? 'Scroll' : undefined} />
 
         {/* Not seen: a box over exactly the band of the stage the pen is framed in, which the engine measures. */}
         <div ref={bandRef} className={styles.band} aria-hidden="true" />
