@@ -8,26 +8,33 @@
   --pad: 0px;
 }
 
-/* One line that asks for the next project, before the way on to the others. */
+/* One line that asks for the next project, before the way on to the others. It is the site's
+   orange with near-black on it in the light and the dark theme alike, so it takes neither the
+   page's colours nor the theme's (which swap), only fixed ones. */
 .build {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   padding: clamp(32px, 6svh, 64px) var(--pad);
-  border-top: 1px solid var(--line, var(--noc-grey-2));
   font-size: clamp(26px, 3.4vw, 48px);
   font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 1.1;
-  color: inherit;
+  color: #0d0d0d;
+  background: var(--noc-accent, #e8612a);
   text-decoration: none;
   transition: background 0.3s ease;
 }
 
 .build:hover,
 .build:focus-visible {
-  background: color-mix(in srgb, currentColor 4%, transparent);
+  background: color-mix(in srgb, #0d0d0d 9%, var(--noc-accent, #e8612a));
+}
+
+.build:focus-visible {
+  outline: 2px solid #0d0d0d;
+  outline-offset: -6px;
 }
 
 .build svg {

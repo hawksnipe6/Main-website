@@ -3,16 +3,22 @@ import { CAL_URL } from './CalBooking'
 import { useScrollNav } from '../hooks/useScrollNav'
 import { ThemeToggle } from './ThemeToggle'
 import { startButtonClass, startButtonProps } from './StartButton'
+import { SOCIAL_LINKS } from './Footer'
+import { PixelArrow } from './PixelArrow'
 import styles from './Nav.module.css'
 
 // The bar is a menu button and the studio's name; everything else is in the menu that opens from the left.
-const DRAWER_LINKS: { label: string; path: string; page: string; section?: string }[] = [
+const DRAWER_LINKS: { label: string; path: string; page: string; external?: boolean }[] = [
   { label: 'Home', path: '/', page: 'home' },
-  { label: 'Projects', path: '/work', page: 'work', section: 'Work' },
-  { label: 'Render Gallery', path: '/renders', page: 'renders', section: 'Work' },
+  { label: 'Projects', path: '/work', page: 'work' },
+  { label: 'Render Gallery', path: '/renders', page: 'renders' },
   { label: 'Journal', path: '/blog', page: 'blog' },
   { label: 'Contact', path: '/contact', page: 'contact' },
+  // Not a page of this site: opens the studio founder's own site in a new tab.
+  { label: 'About', path: 'https://abeer.getnctrnl.com', page: 'about', external: true },
 ]
+
+const STUDIO_MAIL = 'work@getnctrnl.com'
 
 type NavProps = {
   page: string
@@ -135,34 +141,58 @@ export function Nav({ page, onNavigateHome, onNavigateContact, onNavigate }: Nav
         aria-hidden="true"
       />
       <div id="nav-drawer" className={`${styles.drawer} ${menuOpen ? styles.drawerOpen : ''}`} {...({ inert: menuOpen ? undefined : '' } as object)}>
-        {/* One list of equal rows. The small tag shows which ones belong to "Work". */}
+        {/* The pages, large and numbered, one to a row; the arrow shows where a row leads. */}
         <ul className={styles.drawerLinks}>
           {DRAWER_LINKS.map((item, i) => (
             <li key={item.path} className={styles.drawerItem} style={{ transitionDelay: menuOpen ? `${60 + i * 45}ms` : '0ms' }}>
               <a
                 href={item.path}
                 aria-current={item.page === page ? 'page' : undefined}
+                {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 onClick={(e) => {
+                  if (item.external) return close()
                   if (item.page === 'home') return navigateHome(e)
                   e.preventDefault()
                   close()
                   onNavigate(item.path)
                 }}
               >
-                {item.label}
-                {item.section && <span aria-hidden="true">{item.section}</span>}
+                <span className={styles.drawerNum} aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span className={styles.drawerLabel}>{item.label}</span>
+                <span className={styles.drawerGo} aria-hidden="true">
+                  <PixelArrow dir={item.external ? 'up-right' : 'right'} size={16} />
+                </span>
               </a>
             </li>
           ))}
         </ul>
-        <div className={styles.drawerFoot}>
-          <a className={styles.drawerCall} href={CAL_URL} target="_blank" rel="noopener noreferrer" onClick={close}>
-            <span className="live-dot" aria-hidden="true" />
-            Schedule a Call
-          </a>
-          <a {...startButtonProps} href="/contact" className={`${styles.drawerCta} ${startButtonClass}`} onClick={navigateContact}>
-            Start a Project
-          </a>
+
+        {/* Below the pages: who and where the studio is, how to follow it, and the two ways to begin. */}
+        <div className={styles.drawerBottom} style={{ transitionDelay: menuOpen ? `${60 + DRAWER_LINKS.length * 45}ms` : '0ms' }}>
+          <div className={styles.drawerInfo}>
+            <div>
+              <h2>Studio</h2>
+              <a href={`mailto:${STUDIO_MAIL}`}>{STUDIO_MAIL}</a>
+              <LocalTime />
+            </div>
+            <div>
+              <h2>Follow</h2>
+              {SOCIAL_LINKS.map((s) => (
+                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">
+                  {s.label}
+                </a>
+              ))}
+            </div>
+          </div>
+          <div className={styles.drawerFoot}>
+            <a className={styles.drawerCall} href={CAL_URL} target="_blank" rel="noopener noreferrer" onClick={close}>
+              <span className="live-dot" aria-hidden="true" />
+              Schedule a Call
+            </a>
+            <a {...startButtonProps} href="/contact" className={`${styles.drawerCta} ${startButtonClass}`} onClick={navigateContact}>
+              Start a Project
+            </a>
+          </div>
         </div>
       </div>
     </>

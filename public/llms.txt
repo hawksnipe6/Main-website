@@ -23,6 +23,7 @@ Nocturnal works with clients in India and abroad. Projects start with a free 30-
 ## Product and interface work
 
 - [Martand](https://getnctrnl.com/work/martand): sterling silver fountain pen for The Pen Lounge
+- [PixelPlay](https://getnctrnl.com/work/pixelplay): UI/UX design of Phase mode, macros and profiles for the desktop app of a hybrid mouse and gamepad, for Pixelpaw Labs
 - [Alivio](https://getnctrnl.com/work/alivio): posture corrector and TENS device
 - [Audio 1](https://getnctrnl.com/work/audio-1): home audio speaker, industrial design and interface detailing
 - [OSMO Vision 1](https://getnctrnl.com/work/osmo): binocular product development

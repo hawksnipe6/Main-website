@@ -8,7 +8,7 @@ import { PixelArrow } from './PixelArrow'
 // Ledger subscriptions. Moved here from the retired Ledger section.
 const WEB3FORMS_KEY = '7eda97bc-6231-4ef7-b944-05ab5ea49351'
 
-const SOCIAL_LINKS = [
+export const SOCIAL_LINKS = [
   {
     label: 'LinkedIn',
     href: 'https://www.linkedin.com/in/abeermahadane44/',

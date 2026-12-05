@@ -1,9 +1,12 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { type Pic, type ProductCaseStudy as Study } from '../data/productCaseStudies'
+import { AppPreview } from './case/AppPreview'
+import { AppScroll, useScrolly } from './case/AppScroll'
 import { CaseVisual, PersonaCard } from './case/CaseVisuals'
 import { Illustration } from './Illustration'
 import { PixelArrow } from './PixelArrow'
 import { ProjectPager } from './ProjectPager'
+import { SiteFloat } from './SiteFloat'
 import { useStudyColours } from '../hooks/useStudyColours'
 import styles from './ProductCaseStudy.module.css'
 
@@ -50,6 +53,95 @@ export function Picture({ pic, eager = false }: { pic: Pic; eager?: boolean }) {
   )
 }
 
+type Slide = { kicker: string; title: string; text: string; pics: Pic[] }
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+/** The design decisions, then the making of the work, one to a view, with arrows to move between them. */
+function Slider({ slides }: { slides: Slide[] }) {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [at, setAt] = useState(0)
+  const last = slides.length - 1
+
+  const go = useCallback(
+    (to: number) => {
+      const track = trackRef.current
+      if (!track) return
+      const i = Math.max(0, Math.min(last, to))
+      track.scrollTo({ left: i * track.clientWidth, behavior: reducedMotion() ? 'auto' : 'smooth' })
+    },
+    [last]
+  )
+
+  const onScroll = () => {
+    const track = trackRef.current
+    if (!track) return
+    const i = Math.round(track.scrollLeft / track.clientWidth)
+    setAt((now) => (now === i ? now : i))
+  }
+
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowRight') go(at + 1)
+    else if (e.key === 'ArrowLeft') go(at - 1)
+    else return
+    e.preventDefault()
+  }
+
+  return (
+    <div className={styles.slider} role="group" aria-roledescription="carousel" aria-label="Design decisions and the making of the work">
+      <div ref={trackRef} className={styles.track} tabIndex={0} onScroll={onScroll} onKeyDown={onKey}>
+        {slides.map((s, i) => (
+          <div
+            key={s.title + i}
+            className={styles.slide}
+            data-plain={s.pics.length === 0 ? '' : undefined}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${slides.length}`}
+            aria-hidden={i === at ? undefined : true}
+          >
+            <div className={styles.decisionText}>
+              <span className={styles.decisionN}>{s.kicker}</span>
+              <h3>{s.title}</h3>
+              {s.text && <p>{s.text}</p>}
+            </div>
+            {s.pics.length > 0 && (
+              // Wide pictures in twos and threes are stacked, so each keeps the width; phone screens sit side by side.
+              <div
+                className={styles.slideMedia}
+                data-count={s.pics.length}
+                data-stack={s.pics.length > 1 && s.pics.every((p) => p.mode !== 'phone' && p.width >= p.height) ? '' : undefined}
+                style={{ '--n': s.pics.length } as CSSProperties}
+              >
+                {s.pics.map((p) => (
+                  <Picture key={p.src} pic={p} />
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className={styles.controls}>
+        <span className={styles.count} aria-live="polite">
+          {pad(at + 1)} <i>/ {pad(slides.length)}</i>
+        </span>
+        <span className={styles.progress} aria-hidden="true">
+          <span style={{ transform: `scaleX(${(at + 1) / slides.length})` }} />
+        </span>
+        <span className={styles.arrows}>
+          <button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Previous">
+            <PixelArrow dir="left" size={16} />
+          </button>
+          <button type="button" onClick={() => go(at + 1)} disabled={at === last} aria-label="Next">
+            <PixelArrow dir="right" size={16} />
+          </button>
+        </span>
+      </div>
+    </div>
+  )
+}
+
 export function ProductCaseStudy({
   study,
   onBack,
@@ -61,6 +153,7 @@ export function ProductCaseStudy({
 }) {
   const rootRef = useRef<HTMLElement>(null)
   const colours = useStudyColours(study.palette, study.dark)
+  const scrolly = useScrolly()
 
   // Blocks marked data-reveal rise into place when first seen (only once this runs, so the
   // page is complete without scripts).
@@ -83,6 +176,16 @@ export function ProductCaseStudy({
   }, [study.slug])
 
   const { overview } = study
+
+  // The decisions and the making of the work share one slider. A grid of decisions (PixelPlay) stays a grid.
+  const slides: Slide[] = [
+    ...study.decisions.map((d, i) => ({ kicker: `Decision ${pad(i + 1)}`, title: d.title, text: d.text, pics: d.pics })),
+    ...study.details.pics.map((p, i) =>
+      i === 0
+        ? { kicker: 'Behind the work', title: study.details.title, text: study.details.text, pics: [p] }
+        : { kicker: 'Behind the work', title: p.caption ?? study.details.title, text: '', pics: [{ ...p, caption: undefined }] }
+    ),
+  ]
 
   return (
     <article key={study.slug} ref={rootRef} className={styles.study} style={colours}>
@@ -135,7 +238,27 @@ export function ProductCaseStudy({
             <p className={styles.source}>{overview.figures.source}</p>
           </div>
         )}
+        {study.site && (
+          <a className={styles.visit} href={study.site.url} target="_blank" rel="noreferrer">
+            Visit {study.site.domain}{' '}
+            <span aria-hidden="true">
+              <PixelArrow dir="up-right" size={18} />
+            </span>
+          </a>
+        )}
       </Section>
+
+      {/* ── The app, in a clickable window ──── */}
+      {study.preview && (
+        <Section label="The app">
+          <h3 className={styles.title} data-glitch="">
+            {study.preview.title}
+          </h3>
+          <p className={styles.lead}>{scrolly ? study.preview.scrollText : study.preview.text}</p>
+          {!scrolly && <AppPreview tabs={study.preview.tabs} />}
+        </Section>
+      )}
+      {study.preview && scrolly && <AppScroll tabs={study.preview.tabs} />}
 
       {/* ── Process ────────────────────────── */}
       <Section label="Process">
@@ -185,24 +308,28 @@ export function ProductCaseStudy({
 
       {/* ── Decisions ──────────────────────── */}
       <Section label="Design decisions">
-        <ol className={styles.decisions}>
-          {study.decisions.map((d, i) => (
-            <li key={d.title} className={styles.decision}>
-              <div className={styles.decisionText} data-reveal="">
-                <span className={styles.decisionN}>{String(i + 1).padStart(2, '0')}</span>
-                <h3>{d.title}</h3>
-                <p>{d.text}</p>
-              </div>
-              {d.pics.length > 0 && (
-                <div className={styles.pics} data-count={d.pics.length} data-reveal="">
-                  {d.pics.map((p) => (
-                    <Picture key={p.src} pic={p} />
-                  ))}
+        {study.decisionsGrid ? (
+          <ol className={`${styles.decisions} ${styles.decisionGrid}`}>
+            {study.decisions.map((d, i) => (
+              <li key={d.title} className={styles.decision}>
+                <div className={styles.decisionText} data-reveal="" style={{ '--i': i % 3 } as CSSProperties}>
+                  <span className={styles.decisionN}>{pad(i + 1)}</span>
+                  <h3>{d.title}</h3>
+                  <p>{d.text}</p>
                 </div>
-              )}
-            </li>
-          ))}
-        </ol>
+                {d.pics.length > 0 && (
+                  <div className={styles.pics} data-count={d.pics.length} data-reveal="">
+                    {d.pics.map((p) => (
+                      <Picture key={p.src} pic={p} />
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <Slider slides={slides} />
+        )}
       </Section>
 
       {/* ── The outcome ────────────────────── */}
@@ -226,7 +353,7 @@ export function ProductCaseStudy({
       </Section>
 
       {/* ── Behind the work ────────────────── */}
-      {study.details.pics.length > 0 && (
+      {study.decisionsGrid && study.details.pics.length > 0 && (
         <Section label="Behind the work">
           <h3 className={styles.title} data-glitch="">
             {study.details.title}
@@ -241,6 +368,8 @@ export function ProductCaseStudy({
       )}
 
       {/* ── Close ──────────────────────────── */}
+      {/* data-float-stop: the floating "Visit" card steps aside here, so nothing sits beside the text. */}
+      <div data-float-stop="">
       <Section label="What it shows">
         <ol className={styles.shows}>
           {study.close.shows.map((s, i) => (
@@ -250,22 +379,34 @@ export function ProductCaseStudy({
             </li>
           ))}
         </ol>
-        <dl className={styles.facts}>
-          <div>
-            <dt>Deliverables</dt>
-            <dd>{study.close.deliverables.join(', ')}</dd>
-          </div>
-          <div>
-            <dt>Note</dt>
-            <dd>{study.close.context}</dd>
-          </div>
-        </dl>
-        <a className={styles.behance} href={study.close.behance} target="_blank" rel="noreferrer">
-          Also on Behance <PixelArrow dir="up-right" size={9} />
-        </a>
+        {(study.close.deliverables?.length || study.close.context) && (
+          <dl className={styles.facts}>
+            {study.close.deliverables?.length ? (
+              <div>
+                <dt>Deliverables</dt>
+                <dd>{study.close.deliverables.join(', ')}</dd>
+              </div>
+            ) : null}
+            {study.close.context && (
+              <div>
+                <dt>Note</dt>
+                <dd>{study.close.context}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+        {study.close.behance && (
+          <a className={styles.behance} href={study.close.behance} target="_blank" rel="noreferrer">
+            Also on Behance <PixelArrow dir="up-right" size={9} />
+          </a>
+        )}
       </Section>
+      </div>
 
-      <ProjectPager slug={study.slug} onNavigate={onNavigate} />
+      {study.site && <SiteFloat url={study.site.url} domain={study.site.domain} shot={study.site.shot} />}
+      <div data-float-stop="">
+        <ProjectPager slug={study.slug} onNavigate={onNavigate} />
+      </div>
     </article>
   )
 }

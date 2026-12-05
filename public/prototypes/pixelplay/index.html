@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>PixelPlay prototype</title>
+  <style>
+    :root {
+      --accent: #B3A7FF;
+      --ink: #ece9f7;
+      --muted: #9b97ad;
+      --bg: #14131a;
+      --line: rgba(255, 255, 255, 0.14);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex;
+      flex-direction: column;
+      font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* The app window: a fixed 1612 x 907 stage, scaled to fit the page. */
+    .area { flex: 1; min-height: 0; display: grid; place-items: center; padding: 20px 20px 8px; }
+    .viewport {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #f4f2fb;
+      box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--line);
+    }
+    .stage { position: absolute; left: 0; top: 0; width: 1612px; height: 907px; transform-origin: 0 0; }
+    .screen {
+      position: absolute;
+      inset: 0;
+      width: 1612px;
+      height: 907px;
+      opacity: 0;
+      transition: opacity 0.4s ease; /* the app's own screen fade */
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .screen.on { opacity: 1; }
+
+    /* Clickable areas. Invisible: the app's own screens show what is active, and nothing is drawn
+       over them on hover or on click. Only keyboard focus gets a plain ring, so Tab still shows
+       where you are. The dashed outlines are the "Show clickable areas" helper, off by default. */
+    .hot {
+      position: absolute;
+      z-index: 1000;
+      padding: 0;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hot:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #14131a; }
+    .hot.scrim { cursor: default; border-radius: 0; }
+    .hot.scrim:focus-visible { box-shadow: none; }
+    .show .hot:not(.scrim) { border: 2px dashed var(--accent); background: rgba(179, 167, 255, 0.16); }
+
+    /* Controls under the window */
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 24px;
+      padding: 8px 24px 16px;
+    }
+    .where { font-weight: 600; }
+    .where small { margin-left: 10px; font-weight: 400; color: var(--muted); }
+    .hint { color: var(--muted); font-size: 13px; }
+    .btns { display: flex; gap: 8px; }
+    button.ctl {
+      min-height: 36px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font: inherit;
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
+    }
+    button.ctl:hover { border-color: rgba(255, 255, 255, 0.4); }
+    button.ctl[aria-pressed="true"] { color: #1a1a1a; border-color: var(--accent); background: var(--accent); }
+    button.ctl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .screen { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="area">
+    <div class="viewport" id="viewport">
+      <div class="stage" id="stage"></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div>
+      <div class="where" id="where"></div>
+      <div class="hint">Click the nav pill, the cards, the + in the profile rail. Esc closes a sidebar.</div>
+    </div>
+    <div class="btns">
+      <button class="ctl" id="toggle" type="button" aria-pressed="false">Show clickable areas (H)</button>
+      <button class="ctl" id="restart" type="button">Restart</button>
+    </div>
+  </div>
+
+<script>
+  // A click-through prototype of the PixelPlay app, built on the real screens from the design
+  // file. Coordinates are in the screens' own 1612 x 907 pixels; the stage is scaled to fit.
+  var W = 1612, H = 907
+
+  var LABEL = {
+    home: 'Home',
+    mouse: 'Mouse',
+    'mouse-actions': 'Mouse · Right Button',
+    conflict: 'Mouse · Conflict detected',
+    phase: 'Phase',
+    'phase-combo': 'Phase',
+    'phase-sidebar': 'Phase · Left Touchpad',
+    'phase-setter': 'Phase · Setter Mode',
+    gamepad: 'Joystick',
+    'gamepad-stick': 'Joystick · Left Stick',
+    'gamepad-actions': 'Joystick · Right Stick',
+    'profiles-add': 'Profiles · Add new profile',
+    'profiles-apps': 'Mouse · Profiles',
+    'profiles-sidebar': 'Profile · Counter Strike',
+    'profiles-delete': 'Profile · Delete'
+  }
+
+  // What the app remembers while you click around.
+  var state = { added: false, phaseSeen: false }
+  var mouseScreen = function () { return state.added ? 'profiles-apps' : 'mouse' }
+  var phaseScreen = function () { return state.phaseSeen ? 'phase-combo' : 'phase' }
+
+  function hot(x, y, w, h, go, label, extra) {
+    return Object.assign({ x: x, y: y, w: w, h: h, go: go, label: label }, extra || {})
+  }
+
+  // The nav pill, on every screen: four equal parts of its 645-968 span.
+  var nav = function () {
+    return [
+      hot(645, 64, 83, 50, function () { return 'home' }, 'Home'),
+      hot(728, 64, 84, 50, mouseScreen, 'Mouse'),
+      hot(812, 64, 78, 50, function () { return 'gamepad' }, 'Joystick'),
+      hot(890, 64, 78, 50, phaseScreen, 'Phase')
+    ]
+  }
+  var person = function () { return hot(1455, 68, 46, 40, function () { return 'profiles-sidebar' }, 'Profile') }
+  var sidebarExit = function (to) {
+    return [
+      hot(1095, 50, 150, 40, to, 'Back'),
+      hot(0, 120, 1070, 787, to, 'Close the sidebar', { scrim: true })
+    ]
+  }
+  var rightButton = function () {
+    return [
+      hot(888, 270, 56, 52, function () { return 'mouse-actions' }, 'Right Button marker'),
+      hot(1010, 245, 160, 75, function () { return 'mouse-actions' }, 'Right Button card')
+    ]
+  }
+  var leftTouchpad = function () {
+    return hot(415, 365, 195, 95, function () { return 'conflict' }, 'Left Touchpad card')
+  }
+  var setter = function (to, label) { return hot(1442, 140, 132, 36, function () { return to }, label) }
+  var phaseCards = function () {
+    return [
+      hot(1055, 490, 190, 80, function () { state.phaseSeen = true; return 'phase-sidebar' }, 'Left Touchpad card'),
+      setter('phase-setter', 'Setter Mode')
+    ]
+  }
+  var addRow = function (y, name) {
+    return hot(1100, y, 485, 48, function () { state.added = true; return 'profiles-apps' }, 'Add ' + name)
+  }
+
+  var SCREENS = {
+    home: function () { return nav() },
+    mouse: function () {
+      return nav().concat(rightButton(), [
+        leftTouchpad(),
+        hot(42, 440, 56, 56, function () { return 'profiles-add' }, 'Add a profile'),
+        person()
+      ])
+    },
+    conflict: function () {
+      return nav().concat(rightButton(), [
+        hot(415, 355, 195, 115, mouseScreen, 'Left Touchpad card (resolve)')
+      ])
+    },
+    'mouse-actions': function () { return nav().concat(sidebarExit(mouseScreen)) },
+    'profiles-add': function () {
+      return nav().concat(sidebarExit(mouseScreen), [
+        addRow(268, 'Adobe Illustrator'),
+        addRow(327, 'Google Chrome'),
+        addRow(388, 'Pinterest'),
+        addRow(447, 'Fusion 360')
+      ])
+    },
+    'profiles-apps': function () {
+      return nav().concat(rightButton(), [
+        leftTouchpad(),
+        hot(42, 550, 56, 56, function () { return 'profiles-add' }, 'Add a profile'),
+        person()
+      ])
+    },
+    phase: function () { return nav().concat(phaseCards(), [person()]) },
+    'phase-combo': function () { return nav().concat(phaseCards(), [person()]) },
+    'phase-sidebar': function () { return nav().concat(sidebarExit(phaseScreen)) },
+    'phase-setter': function () { return nav().concat([setter('phase-combo', 'Exit Setter')]) },
+    gamepad: function () {
+      return nav().concat([
+        hot(140, 210, 125, 110, function () { return 'gamepad-stick' }, 'Left Stick card'),
+        hot(845, 505, 145, 120, function () { return 'gamepad-actions' }, 'Right Stick card'),
+        person()
+      ])
+    },
+    'gamepad-stick': function () { return nav().concat(sidebarExit(function () { return 'gamepad' })) },
+    'gamepad-actions': function () { return nav().concat(sidebarExit(function () { return 'gamepad' })) },
+    'profiles-sidebar': function () {
+      return nav().concat(sidebarExit(mouseScreen), [
+        hot(1535, 105, 50, 45, function () { return 'profiles-delete' }, 'Delete profile')
+      ])
+    },
+    'profiles-delete': function () {
+      return nav().concat(sidebarExit(function () { return 'profiles-sidebar' }), [
+        hot(1140, 215, 180, 45, function () { return 'profiles-sidebar' }, 'Cancel'),
+        hot(1355, 215, 200, 45, mouseScreen, 'Save')
+      ])
+    }
+  }
+
+  // Where Esc goes from a screen with a sidebar.
+  var BACK = {
+    'mouse-actions': mouseScreen,
+    'profiles-add': mouseScreen,
+    'phase-sidebar': phaseScreen,
+    'gamepad-stick': function () { return 'gamepad' },
+    'gamepad-actions': function () { return 'gamepad' },
+    'profiles-sidebar': mouseScreen,
+    'profiles-delete': function () { return 'profiles-sidebar' },
+    conflict: mouseScreen,
+    'phase-setter': function () { return 'phase-combo' }
+  }
+
+  var stage = document.getElementById('stage')
+  var viewport = document.getElementById('viewport')
+  var where = document.getElementById('where')
+  var imgs = {}
+  var layer = document.createElement('div')
+  var current = null
+  var z = 1
+  var sweep = 0
+  var pending = 0
+
+  Object.keys(LABEL).forEach(function (id) {
+    var img = new Image()
+    img.className = 'screen'
+    img.width = W
+    img.height = H
+    img.alt = ''
+    img.draggable = false
+    img.src = 'screens/' + id + '.webp'
+    stage.appendChild(img)
+    imgs[id] = img
+    // Decode every screen up front, so a fade never waits on one.
+    if (img.decode) img.decode().catch(function () {})
+  })
+  stage.appendChild(layer)
+
+  function go(id) {
+    if (!SCREENS[id]) id = 'home'
+    var next = imgs[id]
+    if (id !== current) {
+      // The new screen fades in over the old one. A screen still lying underneath from a moment
+      // ago is restarted from clear, so it fades in too instead of popping.
+      if (next.classList.contains('on')) {
+        next.style.transition = 'none'
+        next.classList.remove('on')
+        void next.offsetWidth
+        next.style.transition = ''
+      }
+      next.style.zIndex = ++z
+      next.classList.add('on')
+      // Once the clicking stops and the last screen is solid, every other screen is cleared. One
+      // timer, restarted by each click, so a quick second click never clears a screen mid-fade.
+      clearTimeout(sweep)
+      sweep = setTimeout(function () {
+        Object.keys(imgs).forEach(function (k) { if (k !== current) imgs[k].classList.remove('on') })
+      }, 450)
+    }
+    current = id
+    where.innerHTML = ''
+    var title = LABEL[id].split(' · ')
+    where.textContent = title[0]
+    if (title[1]) {
+      var small = document.createElement('small')
+      small.textContent = title[1]
+      where.appendChild(small)
+    }
+    layer.innerHTML = ''
+    SCREENS[id]().forEach(function (h) {
+      var b = document.createElement('button')
+      b.type = 'button'
+      b.className = 'hot' + (h.scrim ? ' scrim' : '')
+      b.setAttribute('aria-label', h.label)
+      if (h.scrim) b.tabIndex = -1
+      b.style.cssText = 'left:' + h.x + 'px;top:' + h.y + 'px;width:' + h.w + 'px;height:' + h.h + 'px'
+      b.addEventListener('click', function () { go(h.go()) })
+      layer.appendChild(b)
+    })
+    if (history.replaceState) history.replaceState(null, '', '#' + id)
+  }
+
+  function fit() {
+    pending = 0
+    var area = document.querySelector('.area')
+    var s = Math.min((area.clientWidth - 40) / W, (area.clientHeight - 28) / H)
+    s = Math.max(s, 0.2)
+    stage.style.transform = 'scale(' + s + ')'
+    viewport.style.width = W * s + 'px'
+    viewport.style.height = H * s + 'px'
+  }
+  // At most one resize per frame, so dragging the window edge stays smooth.
+  function refit() { if (!pending) pending = requestAnimationFrame(fit) }
+
+  var toggle = document.getElementById('toggle')
+  function showAreas(on) {
+    stage.classList.toggle('show', on)
+    toggle.setAttribute('aria-pressed', String(on))
+  }
+  toggle.addEventListener('click', function () { showAreas(toggle.getAttribute('aria-pressed') !== 'true') })
+  document.getElementById('restart').addEventListener('click', function () {
+    state.added = false
+    state.phaseSeen = false
+    go('home')
+  })
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && BACK[current]) go(BACK[current]())
+    if ((e.key === 'h' || e.key === 'H') && !e.metaKey && !e.ctrlKey) showAreas(toggle.getAttribute('aria-pressed') !== 'true')
+  })
+  window.addEventListener('resize', refit)
+
+  fit()
+  var start = location.hash.slice(1)
+  go(LABEL[start] ? start : 'home')
+  if (/[?&]areas\b/.test(location.search)) showAreas(true)
+</script>
+</body>
+</html>

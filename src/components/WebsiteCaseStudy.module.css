@@ -1256,6 +1256,13 @@
   padding: 48px var(--edge);
 }
 
+/* No verdict to show: not a screen of its own, only the note, close under the page's last section. */
+.closing[data-bare] {
+  min-height: 0;
+  justify-content: flex-start;
+  padding: clamp(28px, 5svh, 48px) var(--edge) clamp(56px, 9svh, 96px);
+}
+
 .study .proof {
   max-width: 24em;
   font-size: clamp(26px, min(3.1vw, 5.2svh), 48px);

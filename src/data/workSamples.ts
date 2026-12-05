@@ -64,6 +64,18 @@ const ALL_WORK_SAMPLES: WorkSample[] = [
     image: '/work-cover-lowkey-dough.webp',
   },
   {
+    slug: 'pixelplay',
+    seoTitle: 'PixelPlay Desktop App UI/UX Design for Pixelpaw Labs',
+    title: 'PixelPlay',
+    category: 'UI/UX design',
+    year: '2026',
+    format: 'Desktop app UI',
+    description:
+      'Phase mode, custom macros and app-based profiles for the desktop app of a hybrid mouse and gamepad, designed to sit inside the finished app as if they had always been there.',
+    href: 'https://pixelpawlabs.com',
+    image: '/work-cover-pixelplay.webp',
+  },
+  {
     slug: 'pen-lounge',
     seoTitle: 'The Pen Lounge Website Design',
     title: 'The Pen Lounge',

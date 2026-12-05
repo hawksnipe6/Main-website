@@ -1,0 +1,168 @@
+/* The app, held still while the page scrolls. It sits inside a study page, so it uses that
+   page's colours (--ink, --line, --muted, --brand, --paper). */
+.scroll {
+  --nav: 72px;
+  --screen: calc(100svh - var(--nav));
+  /* The heading above carries a full section gap under it; this takes most of it back. */
+  margin-top: calc(var(--gap) * -0.55);
+  color: var(--ink);
+}
+
+/* Tall, so there is room to scroll while the window stays put. */
+.track {
+  height: calc(var(--screen) + var(--moves) * var(--step));
+}
+
+.pin {
+  position: sticky;
+  top: var(--nav);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  box-sizing: border-box;
+  height: var(--screen);
+  padding: 8px var(--edge) 22px;
+}
+
+/* Chapters, with the scroll progress as a line beneath them. */
+.chapters {
+  position: relative;
+  display: flex;
+  gap: 4px 28px;
+  padding-bottom: 1px;
+}
+
+.chapter {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: 15px;
+  color: var(--muted);
+  background: none;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.chapter:hover,
+.chapter[aria-current="true"] {
+  color: var(--ink);
+}
+
+.chapter:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--line);
+}
+
+.fill {
+  height: 100%;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* The window takes the largest size that fits the held height. */
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.window {
+  position: relative;
+  width: min(100%, calc((var(--screen) - 150px) * 1612 / 907));
+  aspect-ratio: 1612 / 907;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f4f2fb;
+  contain: layout paint;
+  box-shadow: 0 34px 80px -40px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.screen:first-child {
+  opacity: 1;
+}
+
+/* Above the screens, whose stacking order the script sets (1 to 3). */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* The pointer: placed by script (a transform, so moving it never lays the page out) with its tip
+   on the point; the inner part squeezes a little around the tip when it presses. */
+.cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(22px, 2.1vw, 32px);
+  aspect-ratio: 1;
+  will-change: transform;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+}
+
+.pointer {
+  width: 100%;
+  height: 100%;
+  transform: translate(-19%, -10%);
+  transform-origin: 19% 10%;
+}
+
+.foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 32px;
+  min-height: 56px;
+}
+
+/* Every caption sits in the same cell, so one fades out as the next fades in and the row keeps
+   the height of the longest. */
+.captions {
+  display: grid;
+  max-width: 62ch;
+}
+
+.caption {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.caption[data-on] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.1s;
+}
+
+.count {
+  flex: none;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}

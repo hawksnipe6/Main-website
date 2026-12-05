@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import { discipline } from '../data/disciplines'
 import styles from './Services.module.css'
 
 const SERVICES = [
   {
     num: '01',
-    title: 'Industrial Design',
-    body: 'Industrial design for physical products, from research and form direction to prototype-ready 3D output.',
+    title: discipline('industrial').title,
+    body: discipline('industrial').body,
     deliverables: ['Form Concepts', 'Lo-Fi Prototypes', '3D Renders', '3D Printed Products and Prototypes'],
     projectUrl: 'https://www.behance.net/gallery/227654211/Alivio-Posture-Corrector-and-TENS-Device',
     process: [
@@ -37,8 +38,8 @@ const SERVICES = [
   },
   {
     num: '02',
-    title: 'Brand Design',
-    body: 'Brand identity systems that define positioning, visual language, communication, and recall.',
+    title: discipline('brand').title,
+    body: discipline('brand').body,
     deliverables: ['Identity', 'Positioning & Strategy', 'Communication and Advertising', 'Experience'],
     projectUrl: 'https://www.behance.net/gallery/249160397/Visual-Design-for-armor',
     process: [
@@ -70,8 +71,8 @@ const SERVICES = [
   },
   {
     num: '03',
-    title: 'UI/UX System',
-    body: 'Product UI/UX systems for apps, dashboards, AI workflows, and digital products that need clarity at scale.',
+    title: discipline('ui-ux').title,
+    body: discipline('ui-ux').body,
     deliverables: ['UX Research & Strategy', 'Information Architecture & Wireframing', 'Prototype', 'Design System & Dev handoff'],
     projectUrl: 'https://www.behance.net/gallery/225607573/Sailfish-Hyperloop-Commuting-app',
     process: [
@@ -103,8 +104,8 @@ const SERVICES = [
   },
   {
     num: '04',
-    title: 'Motion Design',
-    body: 'CGI, product visualization, motion assets, and interaction details for campaigns, launches, and product communication.',
+    title: discipline('motion').title,
+    body: discipline('motion').body,
     deliverables: ['2D & 3D Brand & Marketing Assets', 'Social Media Assets', 'Information & Communication', 'Promo Ads'],
     projectUrl: 'https://www.instagram.com/designwithabeer/',
     process: [

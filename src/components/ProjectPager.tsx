@@ -26,7 +26,7 @@ export function ProjectPager({ slug, onNavigate, flush = false }: { slug: string
   return (
     <div className={styles.end} data-flush={flush ? '' : undefined}>
       <a className={styles.build} href="/contact" onClick={(e) => go(e, '/contact')}>
-        Build one like it
+        Want to build one like it?
         <PixelArrow dir="right" size={27} />
       </a>
       <nav className={styles.pager} aria-label="More projects">

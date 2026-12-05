@@ -382,6 +382,64 @@
   color: var(--muted);
 }
 
+/* As a grid: every decision is a cell, with its hairline above, a number, a short title and the
+   whole of its text. Where there is a crop it sits at the foot of the cell in a quiet tile, so the
+   cells of a row line up. The columns come from the width (three where there is room). */
+.decisionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  column-gap: clamp(20px, 2.6vw, 40px);
+}
+
+.decisionGrid .decision,
+.decisionGrid .decision + .decision {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 20px 0 clamp(32px, 5svh, 48px);
+  border-top: 1px solid var(--line);
+}
+
+.decisionGrid .decisionText h3 {
+  margin-top: 10px;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.22;
+  letter-spacing: -0.018em;
+}
+
+.study .decisionGrid .decisionText p {
+  max-width: none;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.decisionGrid .pics {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.decisionGrid .pics .pic {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: none;
+}
+
+.decisionGrid .pics .pic img {
+  height: clamp(168px, 15vw, 208px);
+  padding: 14px;
+  box-sizing: border-box;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+}
+
+.decisionGrid .pic figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
 .pics {
   display: flex;
   flex-wrap: wrap;
@@ -435,10 +493,10 @@
   list-style: none;
 }
 
+/* The number sits above its line, so every line of text starts at the same left edge as the
+   rest of the page's text. */
 .shows li {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  padding: 16px 0;
+  padding: 18px 0 20px;
   border-top: 1px solid var(--line);
   font-size: clamp(19px, 1.7vw, 26px);
   line-height: 1.3;
@@ -450,8 +508,10 @@
 }
 
 .shows span {
-  padding-top: 0.45em;
+  display: block;
+  margin-bottom: 8px;
   font-size: 14px;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -488,6 +548,32 @@
 
 .behance:hover {
   color: var(--ink);
+}
+
+/* The client's live website, same treatment as on the website case studies. */
+.visit {
+  display: inline-block;
+  margin-top: 40px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid currentColor;
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 700;
+}
+
+.visit span {
+  display: inline-block;
+  transition: transform 0.25s;
+}
+
+.visit:hover span,
+.visit:focus-visible span {
+  transform: translate(3px, -3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visit span {
+    transition: none;
+  }
 }
 
 /* ── Reveals ── */
@@ -534,5 +620,186 @@
 
   .personas {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Decisions and the making of the work: one view at a time, arrows to move ── */
+.slider {
+  --slide-h: clamp(300px, 54svh, 520px);
+}
+
+/* A row of views the width of the section. It scrolls, so a swipe works on a phone, but it is
+   moved with the arrows (or the arrow keys) and snaps to a view. */
+.track {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.track:focus-visible {
+  outline-offset: 6px;
+}
+
+.slide {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  align-items: center;
+  gap: clamp(24px, 3.6vw, 56px);
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.slideMedia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.6vw, 24px);
+  box-sizing: border-box;
+  min-height: var(--slide-h);
+  padding: clamp(16px, 2.4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.slideMedia .pic {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.slideMedia .pic img {
+  width: auto;
+  max-width: 100%;
+  max-height: calc(var(--slide-h) - 64px);
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.slideMedia .pic figcaption {
+  text-align: center;
+}
+
+/* A phone screen is tall: keep it inside the panel. */
+.slideMedia .phoneFig,
+.slideMedia .phoneFig[data-size="lg"] {
+  --size: clamp(120px, 14vw, 180px);
+  flex: 0 1 auto;
+}
+
+/* Wide pictures, two or three of them: one above the other, each the width of the panel. */
+.slideMedia[data-stack] {
+  flex-direction: column;
+}
+
+.slideMedia[data-stack] .pic img {
+  max-height: calc((var(--slide-h) - 64px - 24px * (var(--n) - 1)) / var(--n) - 24px);
+}
+
+/* A decision with no picture: the words alone, set larger, in the middle of the view. */
+.slide[data-plain] {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+}
+
+.slide[data-plain] .decisionText {
+  max-width: 44rem;
+}
+
+.slide[data-plain] .decisionText h3 {
+  font-size: clamp(28px, 3vw, 44px);
+}
+
+/* The place, and the arrows. */
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  margin-top: clamp(20px, 3svh, 32px);
+}
+
+.count {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.count i {
+  font-style: normal;
+  color: var(--muted);
+}
+
+.progress {
+  position: relative;
+  height: 1px;
+  background: var(--line);
+}
+
+.progress span {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: left center;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arrows {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.arrows button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.arrows button:hover:not(:disabled) {
+  border-color: var(--ink);
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.arrows button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .slide {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+
+  .slider {
+    --slide-h: clamp(220px, 56vw, 380px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress span,
+  .arrows button {
+    transition: none;
   }
 }

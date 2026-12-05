@@ -125,8 +125,8 @@
 @media (min-width: 901px) and (hover: hover) {
   .feature {
     box-sizing: border-box;
-    height: calc(100vh - 72px);
-    height: calc(100svh - 72px);
+    height: calc(100vh - 72px - var(--toolbar-h, 0px));
+    height: calc(100svh - 72px - var(--toolbar-h, 0px));
     min-height: 540px;
     padding: 24px 0 20px;
     container-type: inline-size;

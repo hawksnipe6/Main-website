@@ -1,34 +1,132 @@
 .page {
+  --edge: calc(var(--gutter) + var(--site-padding));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --toolbar-h: 64px;
   padding-top: 72px; /* clears the fixed nav */
 }
 
-/* Phones and touch screens use WorkPages instead of this layout. */
+/* The toolbar and whichever view is showing sit inside the page margins. (Phones' WorkPages are
+   full-bleed screens and do their own.) */
+.inner {
+  max-width: calc(var(--max-width) + 2 * var(--edge));
+  margin: 0 auto;
+  padding: 0 var(--edge);
+}
+
+/* The site gives every <section> page margins of its own; the blocks inside a view have none. */
+.group {
+  width: auto;
+  padding: 0;
+}
+
+/* ── Toolbar: the disciplines and the two views, each a switch ── */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  box-sizing: border-box;
+  min-height: var(--toolbar-h);
+  padding: 12px 0;
+}
+
+/* A row of options in a pill; the chosen one is filled. */
+.switch {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--noc-grey-2);
+  border-radius: 999px;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--noc-grey-5);
+  background: none;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+/* Words only, so the padding is even. */
+.cats .option {
+  padding: 0 14px;
+}
+
+.option:hover {
+  color: var(--noc-white);
+}
+
+.option[aria-pressed='true'] {
+  color: var(--noc-black);
+  background: var(--noc-white);
+}
+
+@media (pointer: coarse) {
+  .option {
+    min-height: 38px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cats .option {
+    padding: 0 10px;
+  }
+}
+
+/* On phones the list is a pager that snaps to one project at a time (see WorkPages). The toolbar is
+   a stop of its own at the top, so the swipe back up reaches it. */
+@media (max-width: 900px), (hover: none) {
+  :global(html[data-work-snap]) .toolbar {
+    scroll-snap-align: start;
+  }
+}
+
+/* A view arrives with a short fade, so switching between them is not a jump. */
+.swap {
+  animation: swap 0.5s var(--ease) both;
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Phones and touch screens: the list is WorkPages, one project to a screen, which no tab narrows. */
 .layout,
 .peek {
   display: none;
 }
 
-/* ── Desktop: small index left, recent project right ────── */
+@media not all and (min-width: 901px) and (hover: hover) {
+  .toolbar[data-view='list'] {
+    justify-content: flex-end;
+  }
+
+  .toolbar[data-view='list'] .cats {
+    display: none;
+  }
+}
+
+/* ── Desktop list: large numbered rows, set like the menu ────────────────────── */
 @media (min-width: 901px) and (hover: hover) {
-  .page {
-    padding: 72px calc(var(--gutter) + var(--site-padding)) 0;
-  }
-
   .layout {
-    display: grid;
-    grid-template-columns: clamp(290px, 31%, 400px) minmax(0, 1fr);
-    column-gap: clamp(40px, 5vw, 80px);
-    align-items: start;
-    max-width: var(--max-width);
-    margin: 0 auto;
-  }
-
-  .featured {
-    min-width: 0;
+    display: block;
   }
 
   .index {
-    margin-top: 24px;
+    padding: 16px 0 72px;
   }
 
   .index ul {
@@ -36,15 +134,14 @@
   }
 
   .row {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto;
+    grid-template-columns: 56px minmax(0, 1fr) 220px 64px 28px;
     align-items: center;
-    gap: 10px;
-    min-height: 34px;
+    column-gap: 16px;
+    min-height: clamp(72px, 11svh, 96px);
     border-bottom: 1px solid var(--noc-grey-2);
-    font-size: 12px;
     color: var(--noc-white);
-    transition: color 0.2s ease, border-color 0.2s ease;
   }
 
   .row:focus-visible {
@@ -59,47 +156,57 @@
     text-overflow: ellipsis;
   }
 
+  .rowNum {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--noc-grey-5);
+  }
+
   .rowName {
+    font-size: clamp(28px, 3.1vw, 44px);
     font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .rowType,
   .rowYear {
+    font-size: 14px;
     color: var(--noc-grey-5);
+    transition: color 0.2s ease;
   }
 
   .rowYear {
     font-variant-numeric: tabular-nums;
+    text-align: right;
   }
 
-  /* The same orange dot the menu uses for "you are here". */
-  .rowName::before {
-    content: '';
-    display: inline-block;
-    width: 0;
-    height: 6px;
-    margin-right: 0;
-    border-radius: 50%;
-    background: var(--noc-accent);
-    vertical-align: 1px;
+  /* The arrow comes in from the left when a row is pointed at, as in the menu. */
+  .rowArrow {
+    display: inline-flex;
+    justify-content: flex-end;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity 0.25s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .row:hover span,
-  .row[aria-current] span {
+  .row:hover .rowName,
+  .row:focus-visible .rowName {
+    transform: translateX(8px);
+  }
+
+  .row:hover .rowType,
+  .row:hover .rowYear,
+  .row:focus-visible .rowType,
+  .row:focus-visible .rowYear {
     color: var(--noc-white);
   }
 
-  .row[aria-current] {
-    border-bottom-color: var(--noc-white);
-  }
-
-  .row[aria-current] .rowName {
-    font-weight: 700;
-  }
-
-  .row[aria-current] .rowName::before {
-    width: 6px;
-    margin-right: 7px;
+  .row:hover .rowArrow,
+  .row:focus-visible .rowArrow {
+    opacity: 1;
+    transform: none;
   }
 
   /* Small preview that floats beside the row being pointed at. */
@@ -118,11 +225,19 @@
   .peek[data-show] {
     opacity: 1;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .swap {
+    animation: none;
+  }
+
+  .option,
   .row,
+  .rowName,
+  .rowType,
+  .rowYear,
+  .rowArrow,
   .peek {
     transition: none;
   }

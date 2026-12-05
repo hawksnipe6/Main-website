@@ -8,6 +8,7 @@
 
 import type { IllustrationName } from '../components/Illustration'
 import type { Palette } from '../lib/palette'
+import type { Shot } from './websiteCaseStudies'
 
 /**
  * How a picture sits in the page, so no crop reads as a raw rectangle:
@@ -126,6 +127,23 @@ export type Persona = {
   look: 'bun' | 'short'
 }
 
+/**
+ * One screen of an app walkthrough, with a line saying what to look at. `click` is the point on
+ * the previous screen (in the screens' own 1612 x 907 pixels) where the cursor clicks to get here,
+ * the same click the clickable prototype has; the scrolling version of the walkthrough replays it.
+ */
+export type PreviewStep = {
+  src: string
+  alt: string
+  caption: string
+  click?: [number, number]
+  /** Whether this step opens ('in') or closes ('out') the sidebar, so the scrolling version slides it. */
+  slide?: 'in' | 'out'
+}
+
+/** A group of steps shown in the clickable app window (see AppPreview). */
+export type PreviewTab = { id: string; label: string; steps: PreviewStep[] }
+
 export type ProductCaseStudy = {
   slug: string
   name: string
@@ -138,6 +156,10 @@ export type ProductCaseStudy = {
   meta: [string, string][]
   art: IllustrationName
   hero: Pic
+  /** The client's live website: adds a "Visit" link in the overview and a floating card. */
+  site?: { url: string; domain: string; shot: Shot }
+  /** A walkthrough of the app's real screens in a clickable window, shown after the overview. */
+  preview?: { title: string; text: string; scrollText: string; tabs: PreviewTab[] }
   overview: {
     challenge: string
     detail: string
@@ -148,13 +170,15 @@ export type ProductCaseStudy = {
   research: Visual[]
   people?: { title: string; text: string; personas: Persona[] }
   decisions: { title: string; text: string; pics: Pic[] }[]
+  /** Shows the design decisions as a grid of cells (text, with a small crop where there is one) instead of a long list. */
+  decisionsGrid?: boolean
   product: { title: string; text: string; points: string[]; pics: Pic[] }
   details: { title: string; text: string; pics: Pic[] }
   close: {
     shows: string[]
-    deliverables: string[]
-    context: string
-    behance: string
+    deliverables?: string[]
+    context?: string
+    behance?: string
   }
 }
 
@@ -167,7 +191,172 @@ const pic = (slug: string, name: string, width: number, height: number, mode: Pi
   caption,
 })
 
+const step = (name: string, alt: string, caption: string, click?: [number, number], slide?: 'in' | 'out'): PreviewStep => ({
+  src: `/case-studies/pixelplay/${name}.webp`,
+  alt,
+  caption,
+  click,
+  slide,
+})
+
 export const PRODUCT_CASE_STUDIES: Record<string, ProductCaseStudy> = {
+  pixelplay: {
+    slug: 'pixelplay',
+    name: 'PixelPlay',
+    kind: 'A desktop companion app for a hybrid mouse and gamepad',
+    summary: 'Phase mode, macros and profiles for a mouse that is also a gamepad.',
+    palette: { paper: '#F6F4FD', ink: '#1C1A24', soft: '#ECE8FA', deep: '#2A2552', onDeep: '#F4F2FF', accent: '#6A5AE0' },
+    meta: [
+      ['Year', '2026'],
+      ['Client', 'Pixelpaw Labs'],
+      ['Discipline', 'UI/UX design'],
+      ['Scope', 'Phase mode, macros, profiles'],
+    ],
+    art: 'layout',
+    hero: {
+      src: '/case-studies/pixelplay/phase.webp',
+      width: 1612,
+      height: 907,
+      mode: 'photo',
+      alt: 'The PixelPlay Phase screen: a gamepad half and a mouse half with their cards around them',
+    },
+    site: {
+      url: 'https://pixelpawlabs.com',
+      domain: 'pixelpawlabs.com',
+      shot: { src: '/case-studies/pixelplay/pixelpaw-site.webp', width: 1440, height: 900, alt: 'The Pixelpaw Labs home page' },
+    },
+    preview: {
+      title: 'The app, screen by screen',
+      text: 'The real screens from the design file, in the app’s own window. Pick a part of the app, then step through it.',
+      scrollText: 'The real screens from the design file. Keep scrolling and the app clicks through itself: the nav, the cards, the sidebars, the profiles.',
+      // Every step follows the clickable prototype: `click` is where the screen before it is clicked.
+      tabs: [
+        {
+          id: 'mouse',
+          label: 'Mouse',
+          steps: [
+            step('home', 'The PixelPlay home screen: the device with battery, power saver and software update cards', 'Home. The device and its status: battery, power saver and software update.'),
+            step('mouse', 'The Mouse screen with button markers and cards floating around the device', 'Mouse. Cards and button markers float around the device, with the layer switch underneath.', [770, 89]),
+            step('conflict', 'The Mouse screen with the Left Touchpad card showing a Conflict Detected warning', 'When two actions clash, the card says so in place. No pop-up.', [512, 412]),
+            step('mouse-actions', 'The Right Button sidebar listing action groups and a Macro row', 'Pick a button and its sidebar opens. The actions are grouped, and Macro is a row of its own.', [916, 296], 'in'),
+          ],
+        },
+        {
+          id: 'phase',
+          label: 'Phase',
+          steps: [
+            step('phase', 'The Phase screen: a gamepad half beside a mouse half, with cards for each', 'Phase is a fourth pill in the nav. The device is drawn as a gamepad half beside a mouse half, each with its own cards.', [929, 89], 'out'),
+            step('phase-sidebar', 'The Phase screen with the Left Touchpad sidebar open on the right', 'Select a card on either half and its sidebar opens, here the Left Touchpad.', [1150, 530], 'in'),
+            step('phase-combo', 'The Phase screen with a two-button combo card set to Launch GTA 5', 'Combos get their own card: here a two-button combo set to Launch GTA 5.', [1170, 70], 'out'),
+            step('phase-setter', 'The Phase screen in Setter Mode, with drag handles on every card', 'Setter Mode. Drag any card to where it reads best, or reset to default.', [1508, 158]),
+          ],
+        },
+        {
+          id: 'gamepad',
+          label: 'Gamepad',
+          steps: [
+            step('gamepad', 'The Joystick screen with two controller halves and a Button, Trigger and Sticks selector', 'Joystick. Button, Trigger and Sticks sit in the same sliding pill selector under the device.', [851, 89]),
+            step('gamepad-stick', 'The Left Stick sidebar listing an action for each direction', 'A stick opens one row per direction.', [202, 265], 'in'),
+          ],
+        },
+        {
+          id: 'profiles',
+          label: 'Profiles',
+          steps: [
+            step('mouse', 'The Mouse screen with the profile rail on the left', 'Back on Mouse, profiles live in a rail of app icons on the left. The plus adds one.', [770, 89], 'out'),
+            step('profiles-add', 'The Add New Profile sidebar listing the apps that are running', 'The plus opens Add New Profile: a search, then the apps running right now.', [70, 468], 'in'),
+            step('profiles-apps', 'The profile rail now holding icons for several apps', 'Pick an app and its icon joins the rail.', [1535, 292], 'out'),
+            step('profiles-sidebar', 'A profile sidebar listing assigned macros and actions', 'A profile’s sidebar lists its assigned macros and its actions.', [1478, 88], 'in'),
+            step('profiles-delete', 'The profile sidebar asking to confirm deleting the profile', 'Deleting asks for confirmation inside the sidebar.', [1560, 127]),
+          ],
+        },
+      ],
+    },
+    overview: {
+      challenge:
+        'PixelPlay is the desktop companion app for a hybrid mouse and gamepad from Pixelpaw Labs. The app was already built and running. This project added three features to it.',
+      detail:
+        'A Phase mode where the device works as a mouse and a gamepad at the same time. Custom macros that turn one press into a sequence. Profiles that switch by themselves when a particular app comes into focus. The brief set one rule: extend the app, never redesign it.',
+      question: {
+        label: 'The brief',
+        text: 'How do you add three new ways of controlling a device to an app that is already finished, so they look as if they were always there?',
+      },
+    },
+    process: [
+      {
+        stage: 'Audit',
+        title: 'Learn the existing app',
+        text: 'A look at the app’s visuals, motion and components, so each new piece could borrow from what was there: the glass cards, the sliding pill, the sidebar.',
+      },
+      {
+        stage: 'Phase mode',
+        title: 'Two roles, one device',
+        text: 'Layout exploration for the Phase screen, the logic for mouse and gamepad roles, then the final screen with its active state, conflict state and sidebars.',
+      },
+      {
+        stage: 'Macros',
+        title: 'The most complex system',
+        text: 'Structure and flow first, then a step-builder editor with step types and drag to reorder, and macro assignment from the button mapping.',
+      },
+      {
+        stage: 'Profiles',
+        title: 'Switching by app',
+        text: 'The profile manager, the app-rule flow and the active-profile indicator, then a pass back over Phase and macros, and interactive prototypes of the flows.',
+      },
+    ],
+    research: [],
+    decisionsGrid: true,
+    decisions: [
+      {
+        title: 'Extend, never redesign',
+        text: 'Home, Mouse and Joystick were finished, so nothing in them moved. Every new piece reuses what the app already had: frosted glass cards, the sliding white pill and the one-third sidebar. The lavender accent stays for active and selected states.',
+        pics: [],
+      },
+      {
+        title: 'Phase is a fourth pill',
+        text: 'Phase joins Home, Mouse and Joystick in the nav, and the pill is filled lavender while it is selected. The nav stretches slightly to fit four items.',
+        pics: [],
+      },
+      {
+        title: 'One device, two halves',
+        text: 'The Phase screen draws the device as a gamepad half beside a mouse half. Each input’s card sits next to its own side, so it is clear which role you are changing.',
+        pics: [],
+      },
+      {
+        title: 'Everything opens in the sidebar, macros included',
+        text: 'No pop-ups and no new windows. Actions, macros, profiles and even the delete confirmation open in the same one-third sidebar, so the screen behind stays put. Macro is a row in the action picker, beneath Mouse Buttons, Actions, Multimedia and Extra.',
+        pics: [pic('pixelplay', 'crop-actions', 537, 907, 'photo', 'The Right Button sidebar with its action groups and a Macro row', 'The action picker, with Macro as a row of its own')],
+      },
+      {
+        title: 'Conflicts show where they happen',
+        text: 'When two actions clash, the card itself turns red and says why. One card and one sentence, and nothing that interrupts what you are doing.',
+        pics: [pic('pixelplay', 'crop-conflict', 236, 168, 'photo', 'A Left Touchpad card with a red Conflict Detected warning', 'Left Touchpad, flagged in place')],
+      },
+      {
+        title: 'Profiles follow the apps you use',
+        text: 'Each profile is an app icon in a rail on the left. Add New Profile lists what is running right now, so choosing an app takes one tap.',
+        pics: [pic('pixelplay', 'crop-profile-add', 537, 480, 'photo', 'The Add New Profile sidebar with a search field and a list of running apps', 'Add New Profile')],
+      },
+    ],
+    product: {
+      title: 'Three features, one app',
+      text: 'Phase mode, macros and profiles now sit inside PixelPlay as if they had always been there.',
+      points: [
+        'Phase: a gamepad half and a mouse half, role cards, an active state and an inline conflict warning',
+        'Macros: assigned from the action picker and built in a step editor',
+        'Profiles: an app-icon rail, an add-profile flow and per-profile macros',
+      ],
+      pics: [],
+    },
+    details: { title: '', text: '', pics: [] },
+    close: {
+      shows: [
+        'How a new feature can sit inside a finished app without changing it.',
+        'One glass, pill and sidebar language carried across three features.',
+        'States for when things go wrong: conflicts and deletes.',
+      ],
+    },
+  },
   alivio: {
     slug: 'alivio',
     name: 'Alivio',

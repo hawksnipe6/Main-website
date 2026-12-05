@@ -693,8 +693,9 @@ function Numbers({ proof }: { proof: Study['proof'] }) {
 function Closing({ study, n }: { study: Study; n: number }) {
   const { closing } = study
   return (
-    <section className={styles.closing}>
-      <Label n={n}>The result</Label>
+    // Without a verdict there is nothing to head: just the note, set close under the last section.
+    <section className={styles.closing} data-bare={closing ? undefined : ''}>
+      {closing && <Label n={n}>The result</Label>}
       {closing && (
         <div className={styles.verdict}>
           <div data-reveal="">
