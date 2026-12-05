@@ -143,6 +143,7 @@
   font-weight: 600;
   color: var(--ink);
   background: color-mix(in srgb, var(--paper) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 

@@ -218,9 +218,10 @@ function nearGlitch(el: HTMLElement) {
   }
 }
 
-export function useGlitchTitles() {
+// `ready` is false while a prerendered page is still being hydrated: its text must not be touched until then.
+export function useGlitchTitles(ready = true) {
   useEffect(() => {
-    if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!ready || typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     // Have the font ready before the first title needs it.
     document.fonts?.load("1em 'Jacquarda Bastarda 9'", 'Aa').catch(() => {})
@@ -290,5 +291,5 @@ export function useGlitchTitles() {
       mutations.disconnect()
       document.removeEventListener('pointerover', over)
     }
-  }, [])
+  }, [ready])
 }

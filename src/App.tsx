@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType, type MouseEvent } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ComponentType, type MouseEvent } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import { Nav } from './components/Nav'
 import { Hero } from './components/Hero'
@@ -75,6 +75,14 @@ function getRoute(pathname: string): Route {
   return { page: 'notFound' }
 }
 
+/** Draws nothing. Its effect runs once the page it sits in has been hydrated. */
+function Hydrated({ onDone }: { onDone: () => void }) {
+  useEffect(() => {
+    onDone()
+  }, [onDone])
+  return null
+}
+
 /** The skip link: moves keyboard focus to the page's <main>, past the navigation. */
 function skipToMain(e: MouseEvent<HTMLAnchorElement>) {
   const main = document.querySelector('main')
@@ -94,8 +102,13 @@ export default function App({
   routeComponents?: RouteComponents
 } = {}) {
   useSmoothScroll()
-  useGlitchTitles()
   const [modalOpen, setModalOpen] = useState(false)
+  // The glitch titles rewrite heading text, which would not match a prerendered page's HTML if done before React
+  // has hydrated it; so they start once the page has (see <Hydrated> below). A page that was not prerendered has
+  // nothing to wait for.
+  const [hydrated, setHydrated] = useState(initialLoading ?? true)
+  const markHydrated = useCallback(() => setHydrated(true), [])
+  useGlitchTitles(hydrated)
   const [loading, setLoading] = useState(initialLoading ?? true)
   const [path, setPath] = useState(() => initialPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/'))
   const [noticeVisible, setNoticeVisible] = useState(false)
@@ -172,33 +185,24 @@ export default function App({
     }
   }, [path])
 
-  const navigateToPath = (nextPath: string) => {
+  const navigateToPath = useCallback((nextPath: string) => {
     if (window.location.pathname !== nextPath) {
       window.history.pushState(null, '', nextPath)
       setPath(nextPath)
     }
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }))
-  }
+  }, [])
 
   const { page, slug } = getRoute(path)
 
-  return (
-    <>
-      {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
-      <Analytics />
-      <Seo page={page} slug={slug} />
-      <a href="#main" className="skip-link" onClick={skipToMain}>
-        Skip to content
-      </a>
-      <CustomCursor />
-      <CustomScrollbar />
-      <Nav
-        page={page}
-        onNavigateHome={() => navigateToPath('/')}
-        onNavigateContact={() => navigateToPath('/contact')}
-        onNavigate={navigateToPath}
-      />
+  // The page itself. A prerendered page keeps its server HTML while its code loads, and React can only hydrate
+  // that HTML if the page is left alone until then: an App re-render that handed it fresh props (the cookie
+  // notice appearing, say) made React throw the HTML away and build the page again, blank for a moment on a slow
+  // phone. So the page is built once per route, and App's own state changes do not touch it.
+  const view = useMemo(
+    () => (
       <Suspense fallback={null}>
+        <Hydrated onDone={markHydrated} />
         {page === 'contact' ? (
           <ContactPage onNavigate={navigateToPath} />
         ) : page === 'thankYou' ? (
@@ -237,6 +241,27 @@ export default function App({
           </main>
         )}
       </Suspense>
+    ),
+    [page, slug, navigateToPath, markHydrated, ContactPage, ThankYouPage, WorkPage, WorkIndex, BlogPost, BlogIndex, RenderGallery, PrivacyPage, TermsPage, NotFoundPage]
+  )
+
+  return (
+    <>
+      {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
+      <Analytics />
+      <Seo page={page} slug={slug} />
+      <a href="#main" className="skip-link" onClick={skipToMain}>
+        Skip to content
+      </a>
+      <CustomCursor />
+      <CustomScrollbar />
+      <Nav
+        page={page}
+        onNavigateHome={() => navigateToPath('/')}
+        onNavigateContact={() => navigateToPath('/contact')}
+        onNavigate={navigateToPath}
+      />
+      {view}
       {/* The render gallery is a full-screen canvas: the wheel pans it, so there is nothing to scroll to. */}
       {page !== 'renders' && <Footer onNavigate={navigateToPath} />}
       <BackToTop

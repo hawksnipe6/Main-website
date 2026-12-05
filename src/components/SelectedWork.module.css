@@ -6,155 +6,441 @@
   background: var(--noc-black);
 }
 
-/* The heading, the iPads and the link all sit inside the same page margins. */
+/* The heading and the link sit inside the page margins; the ticker runs the full width of the screen. */
 .section > :global(.section-head),
-.section > .grid,
-.section > .all {
+.section > .actions {
   margin-left: var(--section-edge);
   margin-right: var(--section-edge);
 }
 
-/* Same heading pattern as every section, but with a wider measure so it reads as
-   two or three lines against the large iPads below it. */
 .section > :global(.section-head) :global(.section-title) {
   max-width: 30ch;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(56px, 8vh, 96px) clamp(24px, 3vw, 48px);
+/* ── The ticker ───────────────────────────────────────────────────────────────── */
+.ticker {
+  --h: clamp(280px, 27vw, 460px); /* every card is this tall; its width follows its shape */
+  --gap: clamp(14px, 1.6vw, 24px);
+  --radius: clamp(10px, 1.1vw, 16px);
+  --dur: 110s; /* one trip through the list */
   margin-top: var(--space-head);
+  padding: 12px 0 4px; /* room for a card to lift */
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+
+/* Two copies of the list side by side, drifting left by exactly one copy: the loop has no seam. */
+.track {
+  display: flex;
+  width: max-content;
+  animation: drift var(--dur) linear infinite;
+  will-change: transform;
+}
+
+.track[data-paused],
+.track:focus-within {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ticker:hover .track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.group {
+  display: flex;
+  flex: none;
+  gap: var(--gap);
+  padding-right: var(--gap); /* so one copy is exactly half the track */
   list-style: none;
+}
+
+.item {
+  flex: none;
 }
 
 .card {
   display: block;
+  width: calc(var(--h) * 4 / 3);
   color: var(--noc-white);
 }
 
-/* The iPad itself is IpadScreen; here it only lifts on hover. */
-.ipad {
-  transition: transform 0.7s var(--ease), box-shadow 0.7s var(--ease);
+.card[data-shape='portrait'] {
+  width: calc(var(--h) * 3 / 4);
 }
 
-.ipad img {
-  transition: transform 1.2s var(--ease);
+/* The scene: a coloured ground with the project on it. Everything inside is sized in cqw, so a scene looks
+   the same at any card size. */
+.media {
+  position: relative;
+  display: block;
+  height: var(--h);
+  border-radius: var(--radius);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg);
+  container: scene / size;
+  transition: transform 0.6s var(--ease);
 }
 
-/* A website scrolls down its home page when pointed at. */
-.ipad img[data-site] {
-  transition: transform 5s cubic-bezier(0.45, 0, 0.25, 1);
+.render {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s var(--ease);
+}
+
+/* A project's logo, as a badge in the corner of its picture. */
+.logo {
+  position: absolute;
+  left: 4.2cqw;
+  top: 4.2cqw;
+  display: block;
+  width: 30cqw;
+  padding: 1.6cqw 2.2cqw;
+  border-radius: 999px;
+  box-shadow: 0 1cqw 3.5cqw rgba(0, 0, 0, 0.22);
+}
+
+.logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@container scene (max-aspect-ratio: 1/1) {
+  .logo {
+    width: 44cqw;
+  }
+}
+
+/* A screen: the shared inner piece of every device. A tall page shows from its top. */
+.screen {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+
+.screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Monitor */
+.monitor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  width: 74cqw;
+  transform: translate(-50%, -52%);
+  transition: transform 0.8s var(--ease);
+}
+
+.bezel {
+  display: block;
+  aspect-ratio: 16 / 10;
+  padding: 0.9cqw;
+  border-radius: 1.5cqw;
+  background: #101012;
+  box-shadow: inset 0 0 0 0.12cqw #34343a, 0 3cqw 5cqw -1.6cqw rgba(0, 0, 0, 0.5);
+}
+
+.bezel .screen {
+  border-radius: 0.7cqw;
+}
+
+.neck {
+  display: block;
+  width: 8cqw;
+  height: 4.4cqw;
+  margin: 0 auto;
+  background: linear-gradient(90deg, #9d9da3, #d6d6da 45%, #9d9da3);
+}
+
+.foot {
+  display: block;
+  width: 18cqw;
+  height: 1.1cqw;
+  margin: 0 auto;
+  border-radius: 0.7cqw 0.7cqw 0.3cqw 0.3cqw;
+  background: linear-gradient(#d9d9dd, #a4a4aa);
+  box-shadow: 0 1.2cqw 2cqw rgba(0, 0, 0, 0.25);
+}
+
+/* Laptop */
+.laptop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  width: 66cqw;
+  transform: translate(-50%, -50%);
+  transition: transform 0.8s var(--ease);
+}
+
+.lid {
+  display: block;
+  aspect-ratio: 16 / 10;
+  padding: 0.8cqw 0.8cqw 0.9cqw;
+  border-radius: 1.6cqw 1.6cqw 0 0;
+  background: #0f0f11;
+  box-shadow: inset 0 0 0 0.12cqw #3a3a40;
+}
+
+.lid .screen {
+  border-radius: 0.7cqw 0.7cqw 0 0;
+}
+
+.deck {
+  display: block;
+  width: 114%;
+  height: 1.6cqw;
+  margin: 0 -7%;
+  border-radius: 0 0 2cqw 2cqw;
+  background: linear-gradient(#e6e6ea, #b7b7bd);
+  box-shadow: 0 2.4cqw 3.4cqw -0.6cqw rgba(0, 0, 0, 0.38);
+}
+
+/* Phones: a pair side by side in a landscape card, one in a portrait card. */
+.phone {
+  --pw: 24cqw;
+  position: absolute;
+  display: block;
+  width: var(--pw);
+  aspect-ratio: 9 / 19;
+  padding: calc(var(--pw) * 0.032);
+  border-radius: calc(var(--pw) * 0.17);
+  background: #0b0b0d;
+  box-shadow: inset 0 0 0 calc(var(--pw) * 0.008) #3c3c42, 0 4cqw 7cqw -2cqw rgba(0, 0, 0, 0.6);
+  transition: transform 0.8s var(--ease);
+}
+
+.phone .screen {
+  border-radius: calc(var(--pw) * 0.14);
+  background: #0a0a0a;
+}
+
+.phone .screen::after {
+  content: '';
+  position: absolute;
+  top: 2.4%;
+  left: 50%;
+  width: 30%;
+  height: 3.2%;
+  border-radius: 999px;
+  background: #000;
+  transform: translateX(-50%);
+}
+
+.phone[data-n='1'] {
+  left: 38cqw;
+  top: 50%;
+  transform: translate(-50%, -54%) rotate(-5deg);
+}
+
+.phone[data-n='2'] {
+  left: 62cqw;
+  top: 50%;
+  transform: translate(-50%, -46%) rotate(5deg);
+}
+
+@container scene (max-aspect-ratio: 1/1) {
+  .phone {
+    --pw: 54cqw;
+  }
+
+  .phone[data-n='1'] {
+    left: 50%;
+    top: 52%;
+    transform: translate(-50%, -50%);
+  }
+
+  .phone[data-n='2'] {
+    display: none;
+  }
 }
 
 .meta {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
-  grid-template-areas:
-    'index name arrow'
-    'index format arrow';
-  align-items: baseline;
-  gap: 4px 12px;
-  padding: 24px 0 0;
-}
-
-.index {
-  grid-area: index;
-  font-size: var(--fs-body);
-  font-variant-numeric: tabular-nums;
-  color: var(--noc-grey-4);
+  gap: 2px;
+  padding-top: 14px;
 }
 
 .name {
-  grid-area: name;
-  font-size: clamp(24px, 2.4vw, 36px);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: clamp(16px, 1.3vw, 20px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 .format {
-  grid-area: format;
-  font-size: var(--fs-lead);
+  font-size: 13px;
+  line-height: 1.4;
   color: var(--noc-grey-4);
 }
 
-.arrow {
-  grid-area: arrow;
-  align-self: center;
-  font-size: 28px;
-  opacity: 0;
-  transform: translateX(-10px);
-  transition: opacity 0.3s, transform 0.5s var(--ease);
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .card:hover .ipad,
-  .card:focus-visible .ipad {
-    transform: translateY(-8px);
-    box-shadow: 0 0 0 1px #3a3a3f, 0 0 0 3px #cfcfd4, 0 56px 90px -40px rgba(0, 0, 0, 0.55);
+  .card:hover .media,
+  .card:focus-visible .media {
+    transform: translateY(-6px);
   }
 
-  .card:hover .ipad img,
-  .card:focus-visible .ipad img {
+  .card:hover .render,
+  .card:focus-visible .render {
     transform: scale(1.04);
   }
 
-  .card:hover .ipad img[data-site],
-  .card:focus-visible .ipad img[data-site] {
-    transform: translateY(calc(-100% + 62cqw));
+  .card:hover .monitor,
+  .card:focus-visible .monitor {
+    transform: translate(-50%, -52%) scale(1.03);
   }
 
-  .card:hover .arrow,
-  .card:focus-visible .arrow {
-    opacity: 1;
-    transform: none;
+  .card:hover .laptop,
+  .card:focus-visible .laptop {
+    transform: translate(-50%, -50%) scale(1.03);
   }
 }
 
-.all {
+.card:focus-visible {
+  outline-offset: 6px;
+}
+
+/* ── The link to everything else ──────────────────────────────────────────────── */
+.actions {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(40px, 6vh, 64px);
+}
+
+.cta {
   display: inline-flex;
-  gap: 10px;
-  margin-top: clamp(48px, 7vh, 72px);
-  padding-bottom: 4px;
-  border-bottom: 1px solid currentColor;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 22px 0 28px;
+  border: 1px solid var(--noc-white);
+  border-radius: 999px;
   font-size: var(--fs-body);
   font-weight: 500;
   color: var(--noc-white);
+  transition: background-color 0.3s, color 0.3s;
 }
 
-/* Invisible hit area, so the link is easy to press without changing how it looks. */
-.all::before {
-  content: '';
-  position: absolute;
-  inset: -12px -8px;
+.count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
 }
 
-.all span {
+.ctaArrow {
+  display: inline-flex;
   transition: transform 0.3s var(--ease);
 }
 
-.all:hover span {
+.cta:hover,
+.cta:focus-visible {
+  background: var(--noc-white);
+  color: var(--noc-black);
+}
+
+.cta:hover .ctaArrow,
+.cta:focus-visible .ctaArrow {
   transform: translateX(5px);
 }
 
-@media (max-width: 768px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 44px;
+/* A moving thing the visitor can stop. */
+.pause {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--noc-grey-4);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.pause:hover,
+.pause:focus-visible {
+  color: var(--noc-white);
+}
+
+/* ── Phones: every card is landscape, and the list drifts a little quicker over the shorter row ── */
+@media (max-width: 768px), (max-height: 520px) {
+  .ticker {
+    --h: min(clamp(190px, 52vw, 300px), 56svh); /* a phone held sideways is short as well as wide */
+    --dur: 75s;
   }
 
-  .meta {
-    grid-template-columns: 40px minmax(0, 1fr) auto;
-    padding: 18px 0 0;
+  .card[data-shape='portrait'] {
+    width: calc(var(--h) * 4 / 3);
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .pause {
+    position: static;
+    translate: none;
   }
 }
 
+/* Less motion: the same cards as a row to swipe or scroll, with no second copy. */
 @media (prefers-reduced-motion: reduce) {
-  .ipad,
-  .ipad img,
-  .arrow {
+  .ticker {
+    overflow-x: auto;
+    padding-inline: var(--section-edge);
+    scroll-snap-type: x proximity;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .track {
+    animation: none;
+    will-change: auto;
+  }
+
+  .item {
+    scroll-snap-align: start;
+  }
+
+  .group[data-copy],
+  .pause {
+    display: none;
+  }
+
+  .media,
+  .render,
+  .monitor,
+  .laptop,
+  .phone,
+  .ctaArrow {
     transition: none;
   }
 }

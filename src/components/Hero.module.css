@@ -9,6 +9,15 @@
   max-width: 100% !important;
 }
 
+/* On a phone the hero is in the flow, and `vh` counts the space the browser's address bar covers; `svh`
+   is the height that is actually visible. (Where it is pinned, below, `vh` has to match .heroSpacer.) */
+@media (max-width: 768px) {
+  .hero {
+    height: 100vh;
+    height: 100svh;
+  }
+}
+
 /* Pinned-hero scroll effect (desktop/tablet only — mobile keeps normal
    in-flow stacking). Hero is pulled out of the document flow and held
    behind everything at the top of the viewport; Testimonials (the next
